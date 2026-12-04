@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Hasil Quiz{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">{% endblock %}
+{% block content %}
+<section class="card"><h1>Hasil Quiz</h1>{% if score is not none %}<p class="score">Skor pilihan ganda: {{ score }}% ({{ correct }}/{{ graded }})</p>{% else %}<p>Jawaban berhasil dikumpulkan.</p>{% endif %}{% if is_late %}<p class="badge badge-warn">Dikumpulkan melewati batas waktu</p>{% endif %}</section>
+{% for item in results %}<article class="card question-card"><p class="badge">Soal {{ loop.index }}{% if item.is_correct is sameas true %} · Benar{% elif item.is_correct is sameas false %} · Salah{% else %} · Evaluasi mandiri / tanpa kunci{% endif %}</p><h2>{{ item.question.pertanyaan }}</h2><p><strong>Jawaban Anda:</strong> {{ item.user_answer or 'Tidak dijawab' }}</p>{% if item.question.kunci_jawaban %}<p><strong>Kunci:</strong> {{ item.question.kunci_jawaban }}</p>{% endif %}{% if item.question.pembahasan %}<p><strong>Pembahasan:</strong> {{ item.question.pembahasan }}</p>{% endif %}</article>{% endfor %}
+<a class="button button-primary" href="{{ url_for('quiz.setup') }}">Main lagi</a>
+{% endblock %}

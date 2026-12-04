@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Glorified GDrive Kating{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block page_css %}{% endblock %}
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-row">
+    <a class="brand" href="{{ url_for('home.index') }}">GDrive Kating</a>
+    {% if session.get('user_id') %}
+    <nav class="nav-links">
+      <a href="{{ url_for('home.index') }}">Beranda</a>
+      <a href="{{ url_for('materials.upload') }}">Upload</a>
+      <a href="{{ url_for('materials.list_materials') }}">Materi</a>
+      <a href="{{ url_for('quiz.setup') }}">Quiz</a>
+      <a href="{{ url_for('auth.logout') }}">Keluar</a>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+<main class="container main-content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-list">
+      {% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}
+    </div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="container">Glorified GDrive Kating · DDP1</div></footer>
+</body>
+</html>

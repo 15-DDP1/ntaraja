@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Upload Arsip{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">{% endblock %}
+{% block content %}
+<section class="page-heading"><h1>Upload Arsip dan Soal</h1><p class="muted">Unggah arsip atau tambahkan soal ke bank soal.</p></section>
+<nav class="tabs">
+  <a class="tab {% if mode == 'arsip' %}active{% endif %}" href="{{ url_for('materials.upload', mode='arsip', matkul=selected_matkul) }}">File Arsip</a>
+  <a class="tab {% if mode == 'soal' %}active{% endif %}" href="{{ url_for('materials.upload', mode='soal', matkul=selected_matkul) }}">Bank Soal</a>
+</nav>
+<section class="card">
+<form method="post" enctype="multipart/form-data" class="form-grid">
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <label>Judul<input name="judul" required maxlength="200"></label>
+  <label>Kategori<select name="jenis">{% for item in categories %}<option {% if selected_jenis == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+  <label>Semester<select name="semester" required><option value="">Pilih semester</option>{% for sem, courses in courses_by_semester.items() %}<option value="{{ sem }}">Semester {{ sem }}</option>{% endfor %}</select></label>
+  <label>Mata kuliah<select name="matkul" required><option value="{{ selected_matkul }}">{{ selected_matkul or 'Pilih mata kuliah' }}</option>{% for sem, courses in courses_by_semester.items() %}<optgroup label="Semester {{ sem }}">{% for course in courses %}<option value="{{ course }}">{{ course }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+  <label>Bab (opsional)<input name="bab" maxlength="100"></label>
+  <label class="file-field">File sumber (PDF, PPT, DOC, atau gambar)<input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg"></label>
+  {% if mode == 'arsip' %}
+  <label class="check-row"><input type="checkbox" name="can_be_quiz"> Materi ini bisa dijadikan kuis</label>
+  {% else %}
+  <label>Jenis soal<select name="tipe_soal"><option>PG</option><option>Essay</option></select></label>
+  <label class="wide">Pertanyaan<textarea name="pertanyaan" rows="3"></textarea></label>
+  <label>Opsi A<input name="opsi_A"></label><label>Opsi B<input name="opsi_B"></label>
+  <label>Opsi C<input name="opsi_C"></label><label>Opsi D<input name="opsi_D"></label>
+  <label>Kunci jawaban (opsional)<input name="kunci_jawaban"></label>
+  <label class="wide">Pembahasan (opsional)<textarea name="pembahasan" rows="3"></textarea></label>
+  {% endif %}
+  <div class="wide"><button class="button button-primary" type="submit">Simpan</button></div>
+</form>
+<p class="muted top-gap">Batas berkas: {{ config.MAX_CONTENT_LENGTH // (1024 * 1024) }} MB. Validasi dilakukan oleh Flask.</p>
+</section>
+{% endblock %}

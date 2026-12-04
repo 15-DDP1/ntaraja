@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Beranda | GDrive Kating{% endblock %}
+{% block content %}
+<section class="page-heading"><h1>Halo, {{ session.get('display_name', 'Mahasiswa') }}</h1><p class="muted">Pilih layanan dan mata kuliah untuk melanjutkan.</p></section>
+<div class="home-grid">
+  {% for key, title, description in [('upload','Upload Arsip','Bagikan materi, soal, UTS, atau UAS.'),('materials','Lihat Materi','Cari arsip berdasarkan mata kuliah dan bab.'),('quiz','Mainkan Quiz','Latihan soal dari bank soal bersama.')] %}
+  <section class="card">
+    <h2>{{ title }}</h2><p class="muted">{{ description }}</p>
+    <form method="get" action="{{ url_for('home.index') }}" class="form-stack">
+      <input type="hidden" name="menu" value="{{ key }}">
+      <label>Semester<select name="semester" required>
+        <option value="">Pilih semester</option>
+        {% for sem in semesters %}<option value="{{ sem }}" {% if menu == key and semester == sem %}selected{% endif %}>Semester {{ sem }}</option>{% endfor %}
+      </select></label>
+      <button class="button button-secondary" type="submit">Tampilkan Mata Kuliah</button>
+    </form>
+    {% if menu == key and semester and courses %}
+    <form method="get" action="{{ url_for('home.go') }}" class="form-stack top-gap">
+      <input type="hidden" name="menu" value="{{ key }}">
+      <input type="hidden" name="semester" value="{{ semester }}">
+      {% if key == 'upload' %}<label>Jenis arsip<select name="jenis"><option>Materi</option><option>Quiz</option><option>UTS</option><option>UAS</option></select></label>{% endif %}
+      <label>Mata kuliah<select name="matkul" required>
+        {% for course in courses %}<option value="{{ course }}">{{ course }}</option>{% endfor %}
+      </select></label>
+      <button class="button button-primary" type="submit">Lanjut</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

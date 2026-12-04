@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Masuk | GDrive Kating{% endblock %}
+{% block content %}
+<section class="card narrow-card">
+  <h1>Masuk ke GDrive Kating</h1>
+  <p class="muted">Gunakan akun SSO UI untuk mengakses arsip materi dan bank soal.</p>
+  <a class="button button-primary" href="{{ url_for('auth.login') }}">Masuk dengan SSO UI</a>
+</section>
+{% endblock %}
