@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan Quiz{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="card quiz-setup-card">
+  <h1>Mainkan Quiz Interaktif</h1>
+  <p class="subtitle">Atur filter soal dan aktifkan timer jika ingin simulasi ujian.</p>
+
+  <form method="POST" action="{{ url_for('quiz.start') }}" class="form-stack">
+    <div class="form-group">
+      <label for="matkul">Mata Kuliah</label>
+      <select id="matkul" name="matkul">
+        <option value="">Semua Mata Kuliah</option>
+        {% for semester, courses in courses_by_semester.items() %}
+          <optgroup label="Semester {{ semester }}">
+            {% for course in courses %}
+              <option value="{{ course }}" {% if course == selected_matkul %}selected{% endif %}>{{ course }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="bab">Bab / Topik (Opsional)</label>
+      <input type="text" id="bab" name="bab" placeholder="Kosongkan untuk semua bab">
+    </div>
+
+    <div class="form-group">
+      <label for="status_kunci">Status Kunci Jawaban</label>
+      <select id="status_kunci" name="status_kunci">
+        <option value="all">Show All (Ada maupun Belum Ada Jawaban)</option>
+        <option value="ada">Hanya yang Ada Kunci Jawaban</option>
+        <option value="belum">Hanya yang Belum Ada Kunci Jawaban</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="durasi_menit">Timer Opsional (dalam menit — kosongkan jika tanpa timer)</label>
+      <input type="number" id="durasi_menit" name="durasi_menit" min="1" max="180" placeholder="Contoh: 15">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Mulai Quiz Sekarang</button>
+      <a href="{{ url_for('home.index') }}" class="btn btn-secondary">Kembali ke Home</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
