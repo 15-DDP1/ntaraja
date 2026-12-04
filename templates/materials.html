@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Katalog Materi{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">{% endblock %}
+{% block content %}
+<section class="page-heading"><h1>Katalog Arsip</h1><p class="muted">Cari materi, soal, dan arsip ujian.</p></section>
+<form method="get" class="card filter-grid">
+  <label>Mata kuliah<select name="matkul"><option value="">Semua mata kuliah</option>{% for sem, courses in courses_by_semester.items() %}<optgroup label="Semester {{ sem }}">{% for course in courses %}<option value="{{ course }}" {% if filters.matkul == course %}selected{% endif %}>{{ course }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+  <label>Bab<input name="bab" value="{{ filters.bab }}" placeholder="Semua bab"></label>
+  <label>Kategori<select name="kategori"><option value="">Semua kategori</option>{% for category in categories %}<option value="{{ category }}" {% if filters.kategori == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+  <label class="check-row"><input type="checkbox" name="can_be_quiz" value="1" {% if filters.can_be_quiz %}checked{% endif %}> Bisa dijadikan quiz</label>
+  <div class="wide actions"><button class="button button-primary">Terapkan Filter</button><a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">Reset</a></div>
+</form>
+{% if materials %}<div class="material-grid">{% for item in materials %}
+<article class="card material-card"><div class="badges"><span class="badge">{{ item.kategori }}</span><span class="badge">Semester {{ item.semester }}</span>{% if item.can_be_quiz %}<span class="badge badge-good">Bisa dijadikan quiz</span>{% endif %}</div>
+<h2>{{ item.judul }}</h2><p class="muted">{{ item.matkul }}{% if item.bab %} · {{ item.bab }}{% endif %}</p>
+{% if item.file_url %}<a class="button button-secondary" href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer">Lihat / Unduh</a>{% endif %}</article>
+{% endfor %}</div>{% else %}<section class="card empty-state"><p>Belum ada arsip yang sesuai.</p><a class="button button-primary" href="{{ url_for('materials.upload') }}">Upload arsip</a></section>{% endif %}
+{% endblock %}

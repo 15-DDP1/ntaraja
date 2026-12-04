@@ -1,66 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Mengerjakan Quiz — {{ matkul_label }}{% endblock %}
-{% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
-{% endblock %}
-
+{% block title %}Quiz {{ matkul }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">{% endblock %}
 {% block content %}
-<section class="page-header">
-  <div>
-    <h1>Quiz: {{ matkul_label }}</h1>
-    <p class="subtitle">Total {{ questions|length }} soal. Jawab seluruh soal lalu klik Kumpulkan Jawaban.</p>
-  </div>
-</section>
-
-{% if duration_sec %}
-  <div class="card timer-box">
-    <div class="timer-header">
-      <strong>Timer Aktif ({{ durasi_menit }} menit)</strong>
-      <span>Kumpulkan sebelum pukul <strong>{{ deadline_str }}</strong></span>
-    </div>
-    <div class="timer-track">
-      <div class="timer-bar" style="animation-duration: {{ duration_sec }}s;"></div>
-    </div>
-  </div>
-{% endif %}
-
-<form method="POST" action="{{ url_for('quiz.submit') }}" class="form-stack">
-  {% for q in questions %}
-    <article class="card question-card">
-      <div class="badge-row">
-        <span class="badge badge-category">Soal {{ loop.index }}</span>
-        <span class="badge badge-semester">{{ q.tipe_soal }}</span>
-        <span class="badge badge-semester">{{ q.matkul }}</span>
-        {% if q.bab %}
-          <span class="badge badge-semester">Bab: {{ q.bab }}</span>
-        {% endif %}
-      </div>
-
-      <p class="question-text">{{ q.pertanyaan }}</p>
-
-      {% if q.tipe_soal == 'PG' and q.opsi_pg %}
-        <div class="option-list">
-          {% for huruf in ['A', 'B', 'C', 'D'] %}
-            {% if q.opsi_pg.get(huruf) %}
-              <label class="option-item">
-                <input type="radio" name="jawaban_{{ q.id }}" value="{{ huruf }}">
-                <span><strong>{{ huruf }}.</strong> {{ q.opsi_pg.get(huruf) }}</span>
-              </label>
-            {% endif %}
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="form-group">
-          <label for="jawaban_{{ q.id }}">Jawaban Essay Anda:</label>
-          <textarea id="jawaban_{{ q.id }}" name="jawaban_{{ q.id }}" rows="4" placeholder="Tulis jawaban Anda di sini..."></textarea>
-        </div>
-      {% endif %}
-    </article>
-  {% endfor %}
-
-  <div class="form-actions">
-    <button type="submit" class="btn btn-primary">Kumpulkan Jawaban</button>
-    <a href="{{ url_for('quiz.setup') }}" class="btn btn-secondary">Batalkan Quiz</a>
-  </div>
-</form>
+<section class="page-heading"><h1>Quiz: {{ matkul }}</h1><p class="muted">Jawab soal lalu tekan Kumpulkan.</p></section>
+{% if deadline_label %}<section class="card timer-box"><strong>Deadline: {{ deadline_label }}</strong><div class="timer-track"><div class="timer-bar" style="animation-duration: {{ duration_seconds }}s"></div></div><p class="muted">Waktu tetap diperiksa oleh server saat jawaban dikumpulkan.</p></section>{% endif %}
+<form method="post" action="{{ url_for('quiz.submit') }}" class="form-stack">
+{% for q in questions %}<article class="card question-card"><p class="badge">Soal {{ loop.index }} · {{ q.tipe_soal }}</p><h2>{{ q.pertanyaan }}</h2>
+{% if q.tipe_soal == 'PG' %}<div class="option-list">{% for letter in ['A','B','C','D'] %}{% if q.opsi_pg and q.opsi_pg.get(letter) %}<label class="option"><input type="radio" name="jawaban_{{ q.id }}" value="{{ letter }}"> {{ letter }}. {{ q.opsi_pg.get(letter) }}</label>{% endif %}{% endfor %}</div>
+{% else %}<label>Jawaban<textarea name="jawaban_{{ q.id }}" rows="4"></textarea></label>{% endif %}</article>{% endfor %}
+<button class="button button-primary">Kumpulkan Jawaban</button></form>
 {% endblock %}
