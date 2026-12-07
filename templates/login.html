@@ -3,73 +3,59 @@
 {% block title %}Masuk | {{ ui.brand_name }}{% endblock %}
 
 {% block content %}
-<section class="landing-frame">
-  <div>
-    <span class="hero-eyebrow">{{ ui.t.hero_badge }}</span>
-    <h1 class="landing-title">{{ ui.t.hero_title }}</h1>
-    <p class="landing-desc">{{ ui.t.hero_desc }}</p>
-    <div class="study-features">
-      <article><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg><strong>Arsip Terstruktur</strong><small>Filter per matkul, tahun &amp; kunci jawaban.</small></article>
-      <article><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><strong>Smart Quiz</strong><small>Kustomisasi soal PG/Essay + timer.</small></article>
-      <article><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg><strong>Lintas Angkatan</strong><small>Berbagi catatan Reguler &amp; KKI.</small></article>
-    </div>
-    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.sso') }}">{{ ui.t.cta_sso }}</a>
-  </div>
-  <div class="study-art" aria-hidden="true"><svg viewBox="0 0 540 440" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-sm">
-              <!-- Soft Ambient Backdrop -->
-              <rect x="30" y="30" width="480" height="380" rx="28" style="fill: var(--surface-2); stroke: var(--border);" stroke-width="1.5"/>
-              <circle cx="445" cy="95" r="52" style="fill: var(--primary-soft);" opacity="0.9"/>
-              <circle cx="95" cy="345" r="40" style="fill: var(--accent-soft);" opacity="0.9"/>
+    <section class="landing-frame">
+      <div>
+        <span class="hero-eyebrow">{{ ui.t.hero_badge }}</span>
+        <h1 class="landing-title">{{ ui.t.hero_title }}</h1>
+        <p class="landing-desc">{{ ui.t.hero_desc }}</p>
 
-              <!-- Main Archive Browser Window Card -->
-              <rect x="65" y="70" width="320" height="230" rx="16" style="fill: var(--surface); stroke: var(--border);" stroke-width="1.5"/>
-              <!-- Window Top Bar -->
-              <circle cx="90" cy="94" r="5" style="fill: var(--border);"/>
-              <circle cx="108" cy="94" r="5" style="fill: var(--border);"/>
-              <circle cx="126" cy="94" r="5" style="fill: var(--border);"/>
-              <rect x="150" y="88" width="120" height="12" rx="6" style="fill: var(--surface-2);"/>
+        <div class="landing-cta-row">
+          <a href="{{ url_for('auth.sso') }}" class="btn btn-primary btn-lg">{{ ui.t.cta_sso }}</a>
+        </div>
 
-              <!-- Folder Cards inside Window -->
-              <rect x="88" y="122" width="128" height="72" rx="12" style="fill: var(--primary-soft);"/>
-              <path d="M102 140h18l5 6h25a4 4 0 014 4v20a4 4 0 01-4 4h-48a4 4 0 01-4-4v-26a4 4 0 014-4z" style="fill: var(--primary);"/>
-              <rect x="102" y="180" width="64" height="6" rx="3" style="fill: var(--primary);" opacity="0.45"/>
+        <div class="feature-chips">
+          <span class="feature-chip">Upload Materi &amp; Soal</span>
+          <span class="feature-chip">Custom Quiz + Timer</span>
+          <span class="feature-chip">Filter Answer Key</span>
+          <span class="feature-chip">5 palet warna</span>
+          <span class="feature-chip">Dark Mode &amp; ID/EN</span>
+        </div>
+      </div>
 
-              <rect x="232" y="122" width="128" height="72" rx="12" style="fill: var(--accent-soft);"/>
-              <path d="M246 140h18l5 6h25a4 4 0 014 4v20a4 4 0 01-4 4h-48a4 4 0 01-4-4v-26a4 4 0 014-4z" style="fill: var(--accent);"/>
-              <rect x="246" y="180" width="76" height="6" rx="3" style="fill: var(--accent);" opacity="0.5"/>
+      <div class="illustration-box" aria-hidden="true">
+        <svg viewBox="0 0 540 340" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="540" height="340" rx="16" fill="var(--surface-subtle)"/>
+          <!-- Sidebar Mock -->
+          <rect x="18" y="18" width="128" height="304" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="34" y="38" width="84" height="14" rx="7" fill="var(--primary)"/>
+          <rect x="34" y="72" width="96" height="24" rx="6" fill="var(--primary-soft)"/>
+          <rect x="34" y="108" width="80" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="34" y="132" width="90" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="34" y="156" width="72" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="34" y="274" width="96" height="32" rx="8" fill="var(--surface-subtle)"/>
+          <!-- Hero Banner Mock -->
+          <rect x="164" y="18" width="358" height="92" rx="12" fill="var(--primary)" opacity="0.93"/>
+          <rect x="184" y="40" width="180" height="16" rx="8" fill="#ffffff"/>
+          <rect x="184" y="66" width="248" height="10" rx="5" fill="#ffffff" opacity="0.72"/>
+          <!-- Cards Mock -->
+          <rect x="164" y="126" width="172" height="110" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="180" y="144" width="68" height="18" rx="9" fill="var(--primary-soft)"/>
+          <rect x="180" y="172" width="132" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="180" y="192" width="98" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="180" y="212" width="72" height="12" rx="6" fill="var(--primary)"/>
 
-              <!-- List Rows inside Window -->
-              <rect x="88" y="212" width="272" height="28" rx="8" style="fill: var(--surface-2);"/>
-              <circle cx="106" cy="226" r="6" style="fill: var(--primary);"/>
-              <rect x="122" y="222" width="130" height="8" rx="4" style="fill: var(--muted);" opacity="0.4"/>
-              <rect x="305" y="219" width="42" height="14" rx="7" style="fill: var(--primary-soft);"/>
+          <rect x="350" y="126" width="172" height="110" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <circle cx="380" cy="160" r="18" fill="var(--accent)" opacity="0.25"/>
+          <rect x="408" y="149" width="94" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="408" y="167" width="66" height="8" rx="4" fill="var(--border-strong)"/>
+          <rect x="366" y="198" width="140" height="20" rx="6" fill="var(--primary)"/>
 
-              <rect x="88" y="250" width="272" height="28" rx="8" style="fill: var(--surface-2);"/>
-              <circle cx="106" cy="264" r="6" style="fill: var(--accent);"/>
-              <rect x="122" y="260" width="160" height="8" rx="4" style="fill: var(--muted);" opacity="0.4"/>
-              <rect x="305" y="257" width="42" height="14" rx="7" style="fill: var(--accent-soft);"/>
-
-              <!-- Floating Interactive Quiz Card (Bottom Right) -->
-              <rect x="255" y="215" width="225" height="160" rx="16" style="fill: var(--surface); stroke: var(--primary);" stroke-width="2"/>
-              <rect x="275" y="235" width="72" height="20" rx="10" style="fill: var(--primary-soft);"/>
-              <rect x="287" y="242" width="48" height="6" rx="3" style="fill: var(--primary);"/>
-              <!-- Quiz Checkmark Badge -->
-              <circle cx="445" cy="245" r="16" style="fill: var(--primary);"/>
-              <path d="M438 245l5 5 10-10" style="stroke: var(--primary-fg);" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- Quiz Options -->
-              <rect x="275" y="272" width="185" height="22" rx="6" style="fill: var(--surface-2);"/>
-              <rect x="285" y="280" width="110" height="6" rx="3" style="fill: var(--muted);" opacity="0.5"/>
-              <rect x="275" y="302" width="185" height="24" rx="6" style="fill: var(--primary-soft); stroke: var(--primary);" stroke-width="1.2"/>
-              <rect x="285" y="311" width="125" height="6" rx="3" style="fill: var(--primary);"/>
-              <rect x="275" y="334" width="185" height="22" rx="6" style="fill: var(--surface-2);"/>
-              <rect x="285" y="342" width="90" height="6" rx="3" style="fill: var(--muted);" opacity="0.5"/>
-
-              <!-- Floating Graduation / Campus Tag (Top Right) -->
-              <rect x="355" y="50" width="135" height="58" rx="14" style="fill: var(--surface); stroke: var(--border);" stroke-width="1.5"/>
-              <circle cx="384" cy="79" r="15" style="fill: var(--accent-soft);"/>
-              <path d="M375 77l9-4 9 4-9 4-9-4zm3 3v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" style="stroke: var(--accent);" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="408" y="70" width="64" height="7" rx="3.5" style="fill: var(--text);" opacity="0.8"/>
-              <rect x="408" y="83" width="44" height="6" rx="3" style="fill: var(--muted);" opacity="0.5"/>
-            </svg></div>
-</section>
+          <!-- Timer Strip Mock -->
+          <rect x="164" y="252" width="358" height="70" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="182" y="270" width="134" height="10" rx="5" fill="var(--border-strong)"/>
+          <rect x="182" y="292" width="320" height="12" rx="6" fill="var(--surface-subtle)"/>
+          <rect x="182" y="292" width="224" height="12" rx="6" fill="var(--accent)"/>
+        </svg>
+      </div>
+    </section>
 {% endblock %}
