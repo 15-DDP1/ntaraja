@@ -52,11 +52,11 @@ def start():
         return redirect(url_for("quiz.play"))
     except ValueError:
         flash("Durasi harus berupa angka 1 sampai 180 menit.", "error")
-    except Exception as e:
-        print("ERROR QUIZ:", e)
+    except Exception:
         current_app.logger.exception("Quiz setup failed")
         flash("Kuis belum dapat dimulai. Periksa tabel questions di Supabase.", "error")
     return redirect(url_for("quiz.setup", matkul=matkul))
+
 
 @quiz_bp.route("/play")
 @login_required
