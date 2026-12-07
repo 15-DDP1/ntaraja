@@ -50,10 +50,14 @@ class CasFailure(Exception):
 
 
 def _validate_ticket(ticket, service):
-    server = os.getenv("CAS_SERVER", "https://sso.ui.ac.id/cas2").rstrip("/")
+    server = os.getenv("CAS_SERVER", "https://sso.ui.ac.id/cas2").strip().rstrip("/")
     response = requests.get(
         f"{server}/serviceValidate",
         params={"ticket": ticket, "service": service},
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Accept": "application/xml, text/xml;q=0.9, */*;q=0.8",
+        },
         timeout=10,
         allow_redirects=False,
     )
@@ -63,6 +67,15 @@ def _validate_ticket(ticket, service):
     except ET.ParseError:
         root = None
     if root is None or root.tag != "{http://www.yale.edu/tp/cas}serviceResponse":
+        snippet = " ".join(response.text.split())[:300]
+        current_app.logger.warning(
+            "CAS non-XML: status=%s content_type=%s location=%s service=%s body=%r",
+            response.status_code,
+            response.headers.get("Content-Type"),
+            response.headers.get("Location"),
+            service,
+            snippet,
+        )
         raise CasFailure(f"HTTP {response.status_code}, respons bukan XML CAS.")
     failure = root.find("cas:authenticationFailure", ns)
     if failure is not None:
@@ -88,7 +101,6 @@ def _validate_ticket(ticket, service):
         fullname = (attrs.findtext("cas:nama", "", ns).strip()
                     or attrs.findtext("cas:cn", "", ns).strip())
     return username, fullname or username
-
 
 @auth_bp.route("/callback")
 def callback():
