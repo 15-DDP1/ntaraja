@@ -17,7 +17,7 @@
       <a href="{{ url_for('materials.upload') }}">Upload</a>
       <a href="{{ url_for('materials.list_materials') }}">Materi</a>
       <a href="{{ url_for('quiz.setup') }}">Quiz</a>
-      <a href="{{ url_for('auth.logout') }}">Keluar</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="token" value="{{ session.get('logout_token', '') }}"><button type="submit">Keluar</button></form>
     </nav>
     {% endif %}
   </div>

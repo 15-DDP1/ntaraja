@@ -12,3 +12,8 @@ def get_supabase_client():
 
 def get_bucket_name():
     return os.getenv("SUPABASE_BUCKET", "arsip")
+
+def get_profile_client():
+    url = os.environ["SUPABASE_URL"].strip()
+    key = os.environ["SUPABASE_PROFILE_SECRET_KEY"].strip()
+    return create_client(url, key)
