@@ -4,6 +4,7 @@ from flask import Flask
 from blueprints.auth import auth_bp
 from blueprints.home import home_bp
 from blueprints.materials import materials_bp
+from blueprints.preferences import prefs_bp
 from blueprints.quiz import quiz_bp
 
 load_dotenv()
@@ -19,6 +20,7 @@ def create_app():
     app.register_blueprint(home_bp)
     app.register_blueprint(materials_bp)
     app.register_blueprint(quiz_bp)
+    app.register_blueprint(prefs_bp)
     return app
 
 

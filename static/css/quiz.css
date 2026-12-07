@@ -1,14 +1,10 @@
-.quiz-setup-card {
-  max-width: 620px;
-  margin: 0 auto;
-}
+.quiz-setup-card { max-width: 640px; margin: 0 auto; }
 
-/* Timer visual murni CSS */
 .timer-box {
   position: sticky;
-  top: 12px;
-  z-index: 10;
-  border-left: 4px solid #1e40af;
+  top: 74px;
+  z-index: 15;
+  border-left: 4px solid var(--primary);
 }
 
 .timer-header {
@@ -24,23 +20,16 @@
 .timer-track {
   width: 100%;
   height: 10px;
-  background-color: #e5e7eb;
+  background-color: var(--surface-subtle);
   border-radius: 999px;
   overflow: hidden;
+  margin: 10px 0;
 }
 
 @keyframes countdownBar {
-  from {
-    width: 100%;
-    background-color: #16a34a;
-  }
-  65% {
-    background-color: #eab308;
-  }
-  to {
-    width: 0%;
-    background-color: #dc2626;
-  }
+  from { width: 100%; background-color: #16a34a; }
+  65% { background-color: #eab308; }
+  to { width: 0%; background-color: #dc2626; }
 }
 
 .timer-bar {
@@ -51,36 +40,38 @@
   animation-fill-mode: forwards;
 }
 
-/* Soal & Opsi */
+.question-card h2,
 .question-text {
-  font-size: 1.02rem;
-  font-weight: 500;
-  margin-bottom: 14px;
+  font-size: 1.03rem;
+  font-weight: 600;
+  margin: 8px 0 14px;
   white-space: pre-line;
 }
 
-.option-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.option-list { display: flex; flex-direction: column; gap: 8px; }
 
+.option,
 .option-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  font-weight: 500;
   cursor: pointer;
 }
 
+.option input,
+.option-item input { width: auto; margin-top: 3px; }
+
+.option:hover,
 .option-item:hover {
-  background-color: #f9fafb;
-  border-color: #93c5fd;
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
-/* Halaman Hasil */
 .result-summary {
   display: flex;
   justify-content: space-between;
@@ -90,49 +81,34 @@
 }
 
 .score-pill {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  padding: 12px 22px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 12px 24px;
   text-align: center;
 }
 
-.score-pill strong {
-  display: block;
-  font-size: 1.6rem;
-  color: #1e40af;
-}
+.score-pill strong { display: block; font-size: 1.65rem; color: var(--primary); }
+.score-pill span { font-size: 0.84rem; color: var(--text-muted); }
 
-.score-pill span {
-  font-size: 0.85rem;
-  color: #4b5563;
-}
-
-.result-benar {
-  border-left: 4px solid #16a34a;
-}
-
-.result-salah {
-  border-left: 4px solid #dc2626;
-}
+.result-benar { border-left: 4px solid #16a34a; }
+.result-salah { border-left: 4px solid #dc2626; }
 
 .answer-compare {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-bottom: 12px;
-  font-size: 0.94rem;
+  font-size: 0.93rem;
 }
 
 .explanation-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
-  font-size: 0.92rem;
+  font-size: 0.91rem;
   margin-bottom: 12px;
 }
 
-.source-link-row {
-  margin-top: 8px;
-}
+.source-link-row { margin-top: 8px; }

@@ -1,1 +1,57 @@
- .tabs{display:flex;gap:8px;margin:0 0 16px;border-bottom:1px solid #dbe3ee}.tab{padding:10px 14px;text-decoration:none;color:#475569;border-bottom:3px solid transparent}.tab.active{color:#1e40af;border-color:#1e40af;font-weight:700}.file-field{grid-column:1/-1}.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end}.actions{display:flex;gap:9px;flex-wrap:wrap}.material-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.material-card h2{margin:12px 0 4px}.badges{display:flex;gap:6px;flex-wrap:wrap}.badge{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 9px;font-size:.8rem;font-weight:650}.badge-good{background:#dcfce7;color:#166534}.empty-state{text-align:center;padding:36px}
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 10px 16px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.tab:hover { color: var(--text); background: var(--surface-subtle); }
+.tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 700;
+}
+
+.file-field { grid-column: 1 / -1; }
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.material-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.material-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.material-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.material-card h2 { margin: 8px 0 4px; font-size: 1.05rem; }
+.material-card .muted { margin-bottom: 16px; }
+.material-card .button { align-self: flex-start; margin-top: auto; }
+
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-state p { margin-bottom: 14px; color: var(--text-muted); }

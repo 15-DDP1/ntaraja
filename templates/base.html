@@ -1,35 +1,196 @@
 <!doctype html>
-<html lang="id">
+<html lang="{{ ui.lang }}"
+      data-palette="{{ ui.palette }}"
+      data-theme="{{ ui.theme }}"
+      data-radius="{{ ui.radius }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Glorified GDrive Kating{% endblock %}</title>
+  <title>{% block title %}{{ ui.brand_name }} · Fasilkom UI{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block page_css %}{% endblock %}
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/prototype.css') }}">
 </head>
 <body>
-<header class="site-header">
-  <div class="container nav-row">
-    <a class="brand" href="{{ url_for('home.index') }}">GDrive Kating</a>
-    {% if session.get('user_id') %}
-    <nav class="nav-links">
-      <a href="{{ url_for('home.index') }}">Beranda</a>
-      <a href="{{ url_for('materials.upload') }}">Upload</a>
-      <a href="{{ url_for('materials.list_materials') }}">Materi</a>
-      <a href="{{ url_for('quiz.setup') }}">Quiz</a>
-      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="token" value="{{ session.get('logout_token', '') }}"><button type="submit">Keluar</button></form>
-    </nav>
-    {% endif %}
-  </div>
-</header>
-<main class="container main-content">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}<div class="flash-list">
-      {% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}
-    </div>{% endif %}
-  {% endwith %}
-  {% block content %}{% endblock %}
-</main>
-<footer class="site-footer"><div class="container">Glorified GDrive Kating · DDP1</div></footer>
+  {% set _lm %}{% block layout_mode %}{% endblock %}{% endset %}
+  {% set is_auth_page = _lm|trim == 'auth' %}
+  {% set ep = request.endpoint or '' %}
+
+  {% if is_auth_page %}
+    <header class="landing-header">
+      <div class="landing-header-inner">
+        <a href="{{ url_for('home.index') if session.get('user_id') else url_for('auth.login') }}" class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span class="brand-text">{{ ui.brand_name }}</span>
+          <span class="brand-pill">BETA</span>
+        </a>
+
+        <div class="header-controls">
+          <div class="palette-dots" title="Developer Color Palette">
+            {% for key, pal in ui.palettes.items() %}
+              <a href="{{ url_for('prefs.set_pref', palette=key) }}"
+                 class="palette-dot {% if ui.palette == key %}active{% endif %}"
+                 style="background: {{ pal.swatch }};"
+                 title="{{ pal.label }}"
+                 aria-label="{{ pal.label }}"></a>
+            {% endfor %}
+          </div>
+          <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}"
+             class="pill-toggle" title="Ganti Bahasa">
+            {{ 'EN' if ui.lang == 'id' else 'ID' }}
+          </a>
+          <a href="{{ url_for('prefs.set_pref', theme='dark' if ui.theme == 'light' else 'light') }}"
+             class="pill-toggle" title="Ganti Mode Gelap/Terang">
+            {{ 'Dark' if ui.theme == 'light' else 'Light' }}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="landing-main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list container-narrow">
+            {% for category, message in messages %}
+              <p class="flash flash-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+  {% else %}
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" hidden>
+
+    <div class="app-shell">
+      <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
+
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <a href="{{ url_for('home.index') }}" class="brand-mark">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </span>
+            <span class="brand-text">{{ ui.brand_name }}</span>
+          </a>
+          <label for="sidebar-toggle" class="sidebar-close-btn" aria-label="Tutup Menu">&times;</label>
+        </div>
+
+        <nav class="sidebar-nav">
+          <span class="nav-section-label">{{ ui.t.nav_main }}</span>
+          <a href="{{ url_for('home.index') }}"
+             class="sidebar-link {% if ep.startswith('home.') %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_home }}
+          </a>
+          <a href="{{ url_for('materials.upload') }}"
+             class="sidebar-link {% if ep == 'materials.upload' %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_upload }}
+          </a>
+          <a href="{{ url_for('materials.list_materials') }}"
+             class="sidebar-link {% if ep == 'materials.list_materials' %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_materials }}
+          </a>
+          <a href="{{ url_for('quiz.setup') }}"
+             class="sidebar-link {% if ep.startswith('quiz.') %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_quiz }}
+          </a>
+
+          <span class="nav-section-label">{{ ui.t.nav_account }}</span>
+          <a href="{{ url_for('prefs.history') }}"
+             class="sidebar-link {% if ep == 'prefs.history' %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_history }}
+          </a>
+          <a href="{{ url_for('prefs.profile') }}"
+             class="sidebar-link {% if ep == 'prefs.profile' %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_profile }}
+          </a>
+          <a href="{{ url_for('prefs.settings') }}"
+             class="sidebar-link {% if ep == 'prefs.settings' %}active{% endif %}">
+            <span class="nav-dot"></span> {{ ui.t.nav_settings }}
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('prefs.profile') }}" class="user-chip">
+              <div class="user-avatar">
+                {{ (session.get('display_name') or session.get('username') or 'U')[0]|upper }}
+              </div>
+              <div class="user-chip-info">
+                <strong>{{ session.get('display_name') or session.get('username') }}</strong>
+                <span>@{{ session.get('username') or session.get('user_id') }}</span>
+              </div>
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="token" value="{{ session.get('logout_token', '') }}">
+              <button type="submit" class="sidebar-logout">{{ ui.t.nav_logout }}</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-block">{{ ui.t.cta_sso }}</a>
+          {% endif %}
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <label for="sidebar-toggle" class="hamburger-btn" aria-label="Buka Menu">
+              <span></span><span></span><span></span>
+            </label>
+            <div class="topbar-breadcrumb">
+              {% block page_title %}{{ ui.brand_name }}{% endblock %}
+            </div>
+          </div>
+
+          <div class="header-controls">
+            <div class="palette-dots" title="Developer Color Palette">
+              {% for key, pal in ui.palettes.items() %}
+                <a href="{{ url_for('prefs.set_pref', palette=key) }}"
+                   class="palette-dot {% if ui.palette == key %}active{% endif %}"
+                   style="background: {{ pal.swatch }};"
+                   title="{{ pal.label }}"
+                   aria-label="{{ pal.label }}"></a>
+              {% endfor %}
+            </div>
+            <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}" class="pill-toggle">
+              {{ 'EN' if ui.lang == 'id' else 'ID' }}
+            </a>
+            <a href="{{ url_for('prefs.set_pref', theme='dark' if ui.theme == 'light' else 'light') }}" class="pill-toggle">
+              {{ 'Dark' if ui.theme == 'light' else 'Light' }}
+            </a>
+          </div>
+        </header>
+
+        <main class="main-content">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="flash-list">
+                {% for category, message in messages %}
+                  <p class="flash flash-{{ category }}">{{ message }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          {{ self.content() }}
+        </main>
+
+        <footer class="site-footer">
+          <div class="site-footer-inner">{{ ui.brand_name }} · Glorified GDrive Kating · DDP1 Fasilkom UI</div>
+        </footer>
+      </div>
+    </div>
+  {% endif %}
+
 </body>
 </html>
