@@ -1,0 +1,171 @@
+
+    /* =====================================================================
+       SEMANTIC CSS VARIABLES: 5 DEVELOPER PALETTES x LIGHT / DARK MODE
+       ===================================================================== */
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+      /* Radius tokens (overridden by data-radius="sharp") */
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.25rem;
+
+      /* Default Light Neutrals */
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ring: rgba(37, 99, 235, 0.22);
+
+      /* Palette 1: Fasilkom Classic (Royal Blue & Academic Gold) */
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-fg: #ffffff;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --accent-fg: #78350f;
+    }
+
+    /* Corner Style: Sharp Technical */
+    [data-radius="sharp"] {
+      --radius-sm: 0.125rem;
+      --radius-md: 0.25rem;
+      --radius-lg: 0.375rem;
+      --radius-xl: 0.5rem;
+    }
+
+    /* Dark Mode Neutrals */
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1f2937;
+    }
+
+    /* Palette 1 Dark Override */
+    [data-theme="dark"][data-palette="ui-gold"] {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-fg: #ffffff;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.16);
+      --accent-fg: #fde68a;
+      --ring: rgba(59, 130, 246, 0.35);
+    }
+
+    /* Palette 2: Midnight Indigo (Deep Indigo & Cyan) */
+    [data-palette="indigo"] {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-fg: #ffffff;
+      --accent: #0891b2;
+      --accent-soft: #ecfeff;
+      --accent-fg: #155e75;
+      --ring: rgba(79, 70, 229, 0.22);
+    }
+    [data-theme="dark"][data-palette="indigo"] {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --primary-fg: #ffffff;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.15);
+      --accent-fg: #a5f3fc;
+      --ring: rgba(99, 102, 241, 0.35);
+    }
+
+    /* Palette 3: Emerald Campus (Forest Emerald & Amber) */
+    [data-palette="emerald"] {
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ecfdf5;
+      --primary-fg: #ffffff;
+      --accent: #d97706;
+      --accent-soft: #fffbeb;
+      --accent-fg: #92400e;
+      --ring: rgba(5, 150, 105, 0.22);
+    }
+    [data-theme="dark"][data-palette="emerald"] {
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.16);
+      --primary-fg: #022c22;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-fg: #fde68a;
+      --ring: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Palette 4: Warm Terracotta (Burnt Orange & Slate) */
+    [data-palette="sunset"] {
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #fff7ed;
+      --primary-fg: #ffffff;
+      --accent: #334155;
+      --accent-soft: #f1f5f9;
+      --accent-fg: #1e293b;
+      --ring: rgba(234, 88, 12, 0.22);
+    }
+    [data-theme="dark"][data-palette="sunset"] {
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --primary-soft: rgba(249, 115, 22, 0.18);
+      --primary-fg: #ffffff;
+      --accent: #94a3b8;
+      --accent-soft: rgba(148, 163, 184, 0.16);
+      --accent-fg: #e2e8f0;
+      --ring: rgba(249, 115, 22, 0.35);
+    }
+
+    /* Palette 5: Mono Graphite (Charcoal & Electric Blue) */
+    [data-palette="mono"] {
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --primary-soft: #f4f4f5;
+      --primary-fg: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-fg: #1d4ed8;
+      --ring: rgba(37, 99, 235, 0.22);
+    }
+    [data-theme="dark"][data-palette="mono"] {
+      --primary: #e4e4e7;
+      --primary-hover: #ffffff;
+      --primary-soft: rgba(228, 228, 231, 0.14);
+      --primary-fg: #09090b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --accent-fg: #bfdbfe;
+      --ring: rgba(96, 165, 250, 0.35);
+    }
+[data-palette="ui-gold"][data-theme="light"] { --primary:#1d4ed8; --primary-soft:#eff6ff; --accent:#d97706; }
+html { --surface-subtle:var(--surface-2); --text-muted:var(--muted); }
+body { font-family:var(--font-sans); }
+h1,h2,h3,.brand-mark { font-family:var(--font-display); letter-spacing:-.035em; }
+.card,.auth-card,.material-card { border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:0 1px 3px rgb(15 23 42 / .05); }
+.hero-card { background:var(--surface); color:var(--text); }
+.hero-card .subtitle { color:var(--muted); }
+.btn-primary { background:var(--primary); color:var(--primary-fg); }
+.topbar,.landing-header { background:var(--surface); background:color-mix(in srgb,var(--surface) 88%,transparent); backdrop-filter:blur(12px); }
+.main-content { width:100%; max-width:1152px; margin-inline:auto; }
+.landing-frame { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.landing-title { font-size:clamp(2rem,4vw,3rem); line-height:1.12; }
+.study-art svg { width:100%; height:auto; display:block; }
+.study-features { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:22px 0; }
+.study-features article { display:grid; align-content:start; gap:5px; padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); }
+.study-features svg { width:28px; height:28px; padding:5px; border-radius:var(--radius-sm); color:var(--primary); background:var(--primary-soft); }
+.study-features article:nth-child(2) svg { color:var(--accent-fg); background:var(--accent-soft); }
+.study-features strong { font-size:.82rem; }
+.study-features small { color:var(--muted); font-size:.75rem; }
+@media(max-width:900px){.landing-frame { grid-template-columns:1fr; }.study-art { max-width:540px; margin:auto; }}
+@media(max-width:520px){.study-features { grid-template-columns:1fr; }}

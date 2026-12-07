@@ -1,47 +1,44 @@
 {% extends "base.html" %}
-{% block title %}Hasil Quiz — {{ matkul_label }}{% endblock %}
-{% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
-{% endblock %}
+{% block title %}Hasil Quiz | {{ ui.brand_name }}{% endblock %}
+{% block page_title %}Hasil Quiz{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">{% endblock %}
 
 {% block content %}
 <section class="card result-summary">
   <div>
-    <h1>Hasil Quiz: {{ matkul_label }}</h1>
+    <h1>Hasil Quiz</h1>
     <p class="subtitle">
-      Dikumpulkan pukul {{ submitted_str }}
-      {% if deadline_str %}
-        &middot; Batas waktu: {{ deadline_str }}
-        {% if is_late %}
-          <span class="badge badge-wrong">Melewati Batas Waktu</span>
-        {% else %}
-          <span class="badge badge-correct">Tepat Waktu</span>
-        {% endif %}
+      Total {{ results|length }} soal dikerjakan
+      {% if is_late %}
+        &middot; <span class="badge badge-wrong">Melewati Batas Waktu</span>
+      {% else %}
+        &middot; <span class="badge badge-correct">Tepat Waktu</span>
       {% endif %}
     </p>
   </div>
 
   <div class="score-pill">
-    {% if skor_persen is not none %}
-      <strong>{{ skor_persen }}%</strong>
-      <span>{{ benar_pg }}/{{ total_pg_berkunci }} PG benar</span>
+    {% if score is not none %}
+      <strong>{{ score }}%</strong>
+      <span>{{ correct }}/{{ graded }} PG benar</span>
     {% else %}
       <strong>Selesai</strong>
-      <span>{{ total_soal }} soal dikerjakan</span>
+      <span>{{ results|length }} soal dievaluasi mandiri</span>
     {% endif %}
   </div>
 </section>
 
 {% for item in results %}
   {% set q = item.question %}
-  <article class="card result-card result-{{ item.status }}">
-    <div class="badge-row">
-      <span class="badge badge-category">Soal {{ loop.index }} ({{ q.tipe_soal }})</span>
-      {% if item.status == 'benar' %}
+  {% set key = (q.kunci_jawaban or '')|trim %}
+  <article class="card {% if item.is_correct is true %}result-benar{% elif item.is_correct is false %}result-salah{% endif %}">
+    <div class="badges">
+      <span class="badge">Soal {{ loop.index }} ({{ q.tipe_soal }})</span>
+      {% if item.is_correct is true %}
         <span class="badge badge-correct">Benar</span>
-      {% elif item.status == 'salah' %}
+      {% elif item.is_correct is false %}
         <span class="badge badge-wrong">Salah</span>
-      {% elif item.status == 'essay_berkunci' %}
+      {% elif key %}
         <span class="badge badge-semester">Evaluasi Mandiri</span>
       {% else %}
         <span class="badge badge-semester">Belum Ada Kunci Jawaban</span>
@@ -52,8 +49,8 @@
 
     <div class="answer-compare">
       <p><strong>Jawaban Anda:</strong> {{ item.user_answer or '(Tidak dijawab)' }}</p>
-      {% if item.kunci %}
-        <p><strong>Kunci Jawaban:</strong> {{ item.kunci }}</p>
+      {% if key %}
+        <p><strong>Kunci Jawaban:</strong> {{ key }}</p>
       {% endif %}
     </div>
 
@@ -63,19 +60,11 @@
         <p>{{ q.pembahasan }}</p>
       </div>
     {% endif %}
-
-    {% if item.source_file_url %}
-      <div class="source-link-row">
-        <a href="{{ item.source_file_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-          Lihat File Sumber Asli{% if item.source_judul %}: {{ item.source_judul }}{% endif %}
-        </a>
-      </div>
-    {% endif %}
   </article>
 {% endfor %}
 
-<div class="form-actions">
+<div class="actions">
   <a href="{{ url_for('quiz.setup') }}" class="btn btn-primary">Mainkan Quiz Lagi</a>
-  <a href="{{ url_for('home.index') }}" class="btn btn-secondary">Kembali ke Home</a>
+  <a href="{{ url_for('home.index') }}" class="btn btn-secondary">Kembali ke Beranda</a>
 </div>
 {% endblock %}

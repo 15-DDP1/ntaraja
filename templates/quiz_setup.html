@@ -1,13 +1,47 @@
 {% extends "base.html" %}
-{% block title %}Pengaturan Quiz{% endblock %}
+{% block title %}Pengaturan Quiz | {{ ui.brand_name }}{% endblock %}
+{% block page_title %}{{ ui.t.nav_quiz }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">{% endblock %}
+
 {% block content %}
-<section class="card narrow-card"><h1>Mulai Quiz</h1>
-<form method="post" action="{{ url_for('quiz.start') }}" class="form-stack">
-<label>Mata kuliah<select name="matkul" required>{% for sem, courses in courses_by_semester.items() %}<optgroup label="Semester {{ sem }}">{% for course in courses %}<option value="{{ course }}" {% if selected_matkul == course %}selected{% endif %}>{{ course }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
-<label>Bab (opsional)<input name="bab"></label>
-<label>Status kunci jawaban<select name="status_kunci"><option value="all">Tampilkan semua</option><option value="ada">Ada kunci</option><option value="belum">Belum ada kunci</option></select></label>
-<label>Durasi timer dalam menit (opsional)<input type="number" name="durasi_menit" min="1" max="180" placeholder="Kosongkan jika tanpa timer"></label>
-<button class="button button-primary">Mulai Quiz</button>
-</form></section>
+<section class="card quiz-setup-card">
+  <span class="hero-eyebrow">Latihan Interaktif</span>
+  <h1>Atur &amp; Mulai Quiz</h1>
+  <p class="subtitle">Pilih mata kuliah, filter bab atau status kunci jawaban, serta aktifkan timer opsional untuk simulasi ujian.</p>
+
+  <form method="post" action="{{ url_for('quiz.start') }}" class="form-stack">
+    <label>Mata kuliah *
+      <select name="matkul" required>
+        {% for sem, courses in courses_by_semester.items() %}
+          <optgroup label="Semester {{ sem }}">
+            {% for course in courses %}
+              <option value="{{ course }}" {% if selected_matkul == course %}selected{% endif %}>{{ course }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Bab (opsional)
+      <input name="bab" placeholder="Kosongkan untuk semua bab">
+    </label>
+
+    <label>Status kunci jawaban
+      <select name="status_kunci">
+        <option value="all">Tampilkan semua (Ada maupun Belum Ada Kunci)</option>
+        <option value="ada">Hanya yang ada kunci jawaban</option>
+        <option value="belum">Hanya yang belum ada kunci jawaban</option>
+      </select>
+    </label>
+
+    <label>Durasi timer dalam menit (opsional)
+      <input type="number" name="durasi_menit" min="1" max="180" placeholder="Kosongkan jika tanpa timer">
+    </label>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Mulai Quiz</button>
+      <a class="btn btn-secondary" href="{{ url_for('home.index') }}">Kembali</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

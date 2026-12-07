@@ -1,16 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Lengkapi Profil{% endblock %}
+{% block layout_mode %}auth{% endblock %}
+{% block title %}Lengkapi Profil | {{ ui.brand_name }}{% endblock %}
+
 {% block content %}
-<section class="card narrow-card">
-  <h1>Lengkapi profil</h1>
-  <p class="muted">Akun: {{ session.get('username', '') }}</p>
+<section class="auth-card auth-card-centered">
+  <span class="hero-eyebrow">Onboarding Mahasiswa</span>
+  <h1>Lengkapi Profil Anda</h1>
+  <p class="subtitle">
+    Akun SSO: <strong>{{ session.get('username', '') }}</strong>. Lengkapi data ini satu kali untuk mulai mengakses arsip dan kuis.
+  </p>
+
   <form method="post" class="form-stack">
-    <label>Nama<input name="nama" value="{{ session.get('display_name', '') }}" required></label>
-    <label>Jurusan<select name="jurusan" required>
-      <option value="">Pilih jurusan</option><option>Ilmu Komputer</option><option>Sistem Informasi</option><option>KKI</option>
-    </select></label>
-    <label>Angkatan<input type="number" name="angkatan" min="2000" max="2100" placeholder="2025" required></label>
-    <button class="button button-primary" type="submit">Simpan Profil</button>
+    <label>Nama Lengkap
+      <input name="nama" value="{{ session.get('display_name', '') }}" required>
+    </label>
+
+    <label>Program / Jurusan
+      <select name="jurusan" required>
+        <option value="">Pilih jurusan</option>
+        <option value="Ilmu Komputer">Ilmu Komputer (Reguler)</option>
+        <option value="Sistem Informasi">Sistem Informasi (Reguler)</option>
+        <option value="KKI">KKI (Kelas Khusus Internasional)</option>
+      </select>
+    </label>
+
+    <label>Angkatan
+      <input type="number" name="angkatan" min="2000" max="2100" placeholder="2025" required>
+    </label>
+
+    <button class="btn btn-primary btn-block" type="submit">Simpan Profil &amp; Lanjut</button>
   </form>
 </section>
 {% endblock %}

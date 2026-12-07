@@ -1,28 +1,67 @@
 {% extends "base.html" %}
-{% block title %}Beranda | GDrive Kating{% endblock %}
+{% block title %}{{ ui.t.nav_home }} | {{ ui.brand_name }}{% endblock %}
+{% block page_title %}{{ ui.t.nav_home }}{% endblock %}
+
 {% block content %}
-<section class="page-heading"><h1>Halo, {{ session.get('display_name', 'Mahasiswa') }}</h1><p class="muted">Pilih layanan dan mata kuliah untuk melanjutkan.</p></section>
+<section class="card hero-card">
+  <div>
+    <h1>Halo, {{ session.get('display_name', 'Mahasiswa') }}!</h1>
+    <p class="subtitle">Pilih layanan, semester, dan mata kuliah untuk langsung mengakses arsip atau mulai latihan kuis.</p>
+  </div>
+  <div class="actions">
+    <a href="{{ url_for('materials.upload') }}" class="btn btn-primary">+ {{ ui.t.nav_upload }}</a>
+    <a href="{{ url_for('quiz.setup') }}" class="btn btn-secondary">{{ ui.t.nav_quiz }}</a>
+  </div>
+</section>
+
 <div class="home-grid">
-  {% for key, title, description in [('upload','Upload Arsip','Bagikan materi, soal, UTS, atau UAS.'),('materials','Lihat Materi','Cari arsip berdasarkan mata kuliah dan bab.'),('quiz','Mainkan Quiz','Latihan soal dari bank soal bersama.')] %}
-  <section class="card">
-    <h2>{{ title }}</h2><p class="muted">{{ description }}</p>
+  {% for num, key, title, description in [
+    ('01', 'upload', ui.t.nav_upload, 'Bagikan materi kuliah, rangkuman, soal Quiz, UTS, atau UAS.'),
+    ('02', 'materials', ui.t.nav_materials, 'Cari arsip lintas angkatan berdasarkan mata kuliah dan bab.'),
+    ('03', 'quiz', ui.t.nav_quiz, 'Latihan soal dari bank soal bersama lengkap dengan timer opsional.')
+  ] %}
+  <section class="card menu-card">
+    <div class="feature-icon">{{ num }}</div>
+    <h2>{{ title }}</h2>
+    <p class="subtitle">{{ description }}</p>
+
     <form method="get" action="{{ url_for('home.index') }}" class="form-stack">
       <input type="hidden" name="menu" value="{{ key }}">
-      <label>Semester<select name="semester" required>
-        <option value="">Pilih semester</option>
-        {% for sem in semesters %}<option value="{{ sem }}" {% if menu == key and semester == sem %}selected{% endif %}>Semester {{ sem }}</option>{% endfor %}
-      </select></label>
-      <button class="button button-secondary" type="submit">Tampilkan Mata Kuliah</button>
+      <label>Semester
+        <select name="semester" required>
+          <option value="">Pilih semester</option>
+          {% for sem in semesters %}
+            <option value="{{ sem }}" {% if menu == key and semester == sem %}selected{% endif %}>
+              Semester {{ sem }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-secondary btn-block" type="submit">Tampilkan Mata Kuliah</button>
     </form>
+
     {% if menu == key and semester and courses %}
     <form method="get" action="{{ url_for('home.go') }}" class="form-stack top-gap">
       <input type="hidden" name="menu" value="{{ key }}">
       <input type="hidden" name="semester" value="{{ semester }}">
-      {% if key == 'upload' %}<label>Jenis arsip<select name="jenis"><option>Materi</option><option>Quiz</option><option>UTS</option><option>UAS</option></select></label>{% endif %}
-      <label>Mata kuliah<select name="matkul" required>
-        {% for course in courses %}<option value="{{ course }}">{{ course }}</option>{% endfor %}
-      </select></label>
-      <button class="button button-primary" type="submit">Lanjut</button>
+      {% if key == 'upload' %}
+        <label>Jenis arsip
+          <select name="jenis">
+            <option>Materi</option>
+            <option>Quiz</option>
+            <option>UTS</option>
+            <option>UAS</option>
+          </select>
+        </label>
+      {% endif %}
+      <label>Mata kuliah
+        <select name="matkul" required>
+          {% for course in courses %}
+            <option value="{{ course }}">{{ course }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Lanjut</button>
     </form>
     {% endif %}
   </section>
