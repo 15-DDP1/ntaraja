@@ -26,15 +26,16 @@
 
   <form method="post" enctype="multipart/form-data" class="form-grid">
     <input type="hidden" name="mode" value="{{ mode }}">
+    <button type="submit" name="action" value="submit" class="sr-submit" tabindex="-1" aria-hidden="true"></button>
 
     <label>Judul *
-      <input name="judul" required maxlength="200" placeholder="Contoh: Rangkuman UTS DDP 1 2025">
+      <input name="judul" required maxlength="200" value="{{ form_data.judul }}" placeholder="Contoh: Rangkuman UTS DDP 1 2025">
     </label>
 
     <label>Kategori *
       <select name="jenis">
         {% for item in categories %}
-          <option {% if selected_jenis == item %}selected{% endif %}>{{ item }}</option>
+          <option value="{{ item }}" {% if form_data.jenis == item %}selected{% endif %}>{{ item }}</option>
         {% endfor %}
       </select>
     </label>
@@ -43,18 +44,18 @@
       <select name="semester" required>
         <option value="">Pilih semester</option>
         {% for sem, courses in courses_by_semester.items() %}
-          <option value="{{ sem }}">Semester {{ sem }}</option>
+          <option value="{{ sem }}" {% if form_data.semester|string == sem|string %}selected{% endif %}>Semester {{ sem }}</option>
         {% endfor %}
       </select>
     </label>
 
     <label>Mata kuliah *
       <select name="matkul" required>
-        <option value="{{ selected_matkul }}">{{ selected_matkul or 'Pilih mata kuliah' }}</option>
+        <option value="">Pilih mata kuliah</option>
         {% for sem, courses in courses_by_semester.items() %}
           <optgroup label="Semester {{ sem }}">
             {% for course in courses %}
-              <option value="{{ course }}" {% if selected_matkul == course %}selected{% endif %}>{{ course }}</option>
+              <option value="{{ course }}" {% if form_data.matkul == course %}selected{% endif %}>{{ course }}</option>
             {% endfor %}
           </optgroup>
         {% endfor %}
@@ -62,42 +63,83 @@
     </label>
 
     <label class="wide">Bab / Topik (opsional)
-      <input name="bab" maxlength="100" placeholder="Contoh: Rekursi, OOP, Normalisasi">
+      <input name="bab" maxlength="100" value="{{ form_data.bab }}" placeholder="Contoh: Rekursi, OOP, Normalisasi">
     </label>
 
     <label class="file-field">File sumber (PDF, PPT, DOC, atau gambar)
       <input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg">
+      {% if mode == 'soal' %}
+        <span class="field-hint muted">Jika menambah lebih dari 1 soal, pilih file sumber terakhir sebelum klik Simpan &amp; Unggah.</span>
+      {% endif %}
     </label>
 
     {% if mode == 'arsip' %}
       <label class="check-row wide">
-        <input type="checkbox" name="can_be_quiz">
+        <input type="checkbox" name="can_be_quiz" {% if form_data.can_be_quiz %}checked{% endif %}>
         <span>Materi ini bisa dijadikan bahan quiz</span>
       </label>
     {% else %}
-      <label>Jenis soal
-        <select name="tipe_soal">
-          <option value="PG">PG (Pilihan Ganda)</option>
-          <option value="Essay">Essay</option>
-        </select>
-      </label>
-      <label>Kunci jawaban (opsional)
-        <input name="kunci_jawaban" placeholder="A/B/C/D atau poin jawaban; kosongkan jika belum ada">
-      </label>
-      <label class="wide">Pertanyaan *
-        <textarea name="pertanyaan" rows="4" placeholder="Tuliskan pertanyaan di sini..."></textarea>
-      </label>
-      <label>Opsi A<input name="opsi_A"></label>
-      <label>Opsi B<input name="opsi_B"></label>
-      <label>Opsi C<input name="opsi_C"></label>
-      <label>Opsi D<input name="opsi_D"></label>
-      <label class="wide">Pembahasan (opsional)
-        <textarea name="pembahasan" rows="3" placeholder="Langkah penyelesaian atau catatan singkat..."></textarea>
-      </label>
+      <div class="questions-list wide">
+        {% for q in questions %}
+          <div class="question-block">
+            <div class="question-block-header">
+              <strong>Soal #{{ loop.index }}</strong>
+              {% if questions|length > 1 %}
+                <button class="btn btn-secondary btn-sm btn-remove-soal"
+                        type="submit"
+                        name="action"
+                        value="remove_question_{{ loop.index0 }}"
+                        formnovalidate>
+                  Hapus Soal
+                </button>
+              {% endif %}
+            </div>
+
+            <div class="question-grid">
+              <label class="col-2">Jenis soal
+                <select name="tipe_soal">
+                  <option value="PG" {% if q.tipe_soal == 'PG' %}selected{% endif %}>PG (Pilihan Ganda)</option>
+                  <option value="Essay" {% if q.tipe_soal == 'Essay' %}selected{% endif %}>Essay</option>
+                </select>
+              </label>
+
+              <label class="col-2">Kunci jawaban (opsional)
+                <input name="kunci_jawaban" value="{{ q.kunci_jawaban }}" placeholder="A/B/C/D atau poin jawaban; kosongkan jika belum ada">
+              </label>
+
+              <label class="wide">Pertanyaan *
+                <textarea name="pertanyaan" rows="4" required placeholder="Tuliskan pertanyaan di sini...">{{ q.pertanyaan }}</textarea>
+              </label>
+
+              <label>Opsi A
+                <input name="opsi_A" value="{{ q.opsi_A }}">
+              </label>
+              <label>Opsi B
+                <input name="opsi_B" value="{{ q.opsi_B }}">
+              </label>
+              <label>Opsi C
+                <input name="opsi_C" value="{{ q.opsi_C }}">
+              </label>
+              <label>Opsi D
+                <input name="opsi_D" value="{{ q.opsi_D }}">
+              </label>
+
+              <label class="wide">Pembahasan (opsional)
+                <textarea name="pembahasan" rows="3" placeholder="Langkah penyelesaian atau catatan singkat...">{{ q.pembahasan }}</textarea>
+              </label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
     {% endif %}
 
-    <div class="wide actions">
-      <button class="btn btn-primary" type="submit">Simpan &amp; Unggah</button>
+    <div class="wide actions upload-actions">
+      <button class="btn btn-primary" type="submit" name="action" value="submit">Simpan &amp; Unggah</button>
+      {% if mode == 'soal' %}
+        <button class="btn btn-secondary" type="submit" name="action" value="add_question" formnovalidate>
+          + Tambah Soal
+        </button>
+      {% endif %}
     </div>
   </form>
 
