@@ -152,17 +152,59 @@ def settings():
     return render_template("settings.html")
 
 
-@prefs_bp.route("/profile")
+@prefs_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+    user_id = session["user_id"]
+    programs = ["Reguler", "Kelas Internasional (KKI)", "Paralel", "Magister", "Doktor"]
+    majors = ["Ilmu Komputer", "Sistem Informasi", "Teknologi Informasi", "Ilmu Komputasi"]
+    years = [str(y) for y in range(2026, 2017, -1)]
+
+    if request.method == "POST":
+        nama = request.form.get("nama", "").strip()
+        program = request.form.get("program", "").strip()
+        jurusan = request.form.get("jurusan", "").strip()
+        angkatan_raw = request.form.get("angkatan", "").strip()
+
+        if not nama:
+            flash("Nama lengkap tidak boleh kosong.", "error")
+            return redirect(url_for("prefs.profile"))
+
+        session["display_name"] = nama
+        session["program"] = program
+        session["jurusan"] = jurusan
+        session["angkatan"] = angkatan_raw
+
+        try:
+            from supabase_client import get_profile_client
+            client = get_profile_client()
+            payload = {
+                "nama": nama,
+                "jurusan": jurusan,
+                "angkatan": int(angkatan_raw) if angkatan_raw.isdigit() else angkatan_raw,
+            }
+            if program:
+                payload["program"] = program
+            try:
+                client.table("users").update(payload).eq("id", user_id).execute()
+            except Exception:
+                payload.pop("program", None)
+                client.table("users").update(payload).eq("id", user_id).execute()
+        except Exception:
+            current_app.logger.debug("Supabase user update skipped or unavailable")
+
+        flash("Perubahan profil berhasil disimpan.", "success")
+        return redirect(url_for("prefs.profile"))
+
     user_profile = None
+    uploads_count = 0
     try:
-        from supabase_client import get_profile_client
+        from supabase_client import get_profile_client, get_supabase_client
         rows = (
             get_profile_client()
             .table("users")
             .select("*")
-            .eq("id", session["user_id"])
+            .eq("id", user_id)
             .limit(1)
             .execute()
             .data
@@ -170,9 +212,53 @@ def profile():
         )
         if rows:
             user_profile = rows[0]
+
+        mat_rows = (
+            get_supabase_client()
+            .table("materials")
+            .select("id")
+            .eq("uploaded_by", user_id)
+            .execute()
+            .data
+            or []
+        )
+        uploads_count = len(mat_rows)
     except Exception:
         current_app.logger.debug("Profile lookup skipped or unavailable")
-    return render_template("profile.html", user_profile=user_profile)
+
+    quiz_history = session.get("quiz_history", [])
+    quizzes_count = len(quiz_history)
+    scored_quizzes = [q.get("score") for q in quiz_history if isinstance(q.get("score"), (int, float))]
+    avg_score = round(sum(scored_quizzes) / len(scored_quizzes)) if scored_quizzes else 0
+
+    profile_data = {
+        "nama": (user_profile.get("nama") if user_profile else None)
+                or session.get("display_name")
+                or session.get("username")
+                or "Mahasiswa",
+        "username": session.get("username") or user_id,
+        "program": (user_profile.get("program") if user_profile else None)
+                   or session.get("program")
+                   or "Reguler",
+        "jurusan": (user_profile.get("jurusan") if user_profile else None)
+                   or session.get("jurusan")
+                   or "Ilmu Komputer",
+        "angkatan": str((user_profile.get("angkatan") if user_profile else None)
+                        or session.get("angkatan")
+                        or "2026"),
+    }
+
+    return render_template(
+        "profile.html",
+        user_profile=user_profile,
+        profile_data=profile_data,
+        programs=programs,
+        majors=majors,
+        years=years,
+        uploads_count=uploads_count,
+        quizzes_count=quizzes_count,
+        avg_score=avg_score,
+    )
 
 
 @prefs_bp.route("/history")

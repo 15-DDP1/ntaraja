@@ -2,33 +2,211 @@
 {% block title %}{{ ui.t.nav_profile }} | {{ ui.brand_name }}{% endblock %}
 {% block page_title %}{{ ui.t.nav_profile }}{% endblock %}
 
-{% block content %}
-<section class="card">
-  <div class="page-header">
-    <div>
-      <h1>{{ (user_profile.nama if user_profile else None) or session.get('display_name') or session.get('username') }}</h1>
-      <p class="muted">Username SSO UI: <strong>@{{ session.get('username') or session.get('user_id') }}</strong></p>
-    </div>
-    <a href="{{ url_for('auth.profile') }}" class="btn btn-secondary btn-sm">Ubah Profil</a>
-  </div>
+{% block extra_css %}
+<style>
+  .profile-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .profile-summary-card {
+    padding: 28px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .profile-avatar-lg {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--primary, #2563eb);
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .profile-summary-card h1 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    color: var(--text, #0f172a);
+  }
+  .profile-handle {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    color: var(--text-muted, #64748b);
+  }
+  .profile-academic-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--primary-soft, #dbeafe);
+    color: var(--primary, #1d4ed8);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .profile-metrics {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .metric-box {
+    padding: 12px 8px;
+    border-radius: 12px;
+    background: var(--surface-subtle, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+  }
+  .metric-value {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    line-height: 1.2;
+  }
+  .metric-label {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-muted, #64748b);
+    margin-top: 2px;
+  }
+  .profile-edit-card {
+    padding: 26px 28px;
+  }
+  .profile-edit-card h2 {
+    margin: 0 0 18px;
+    font-size: 1.2rem;
+  }
+  .profile-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .profile-edit-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text, #0f172a);
+  }
+  .profile-edit-form input,
+  .profile-edit-form select {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #dbe3ee);
+    background: var(--surface, #ffffff);
+    color: var(--text, #0f172a);
+    font-size: 0.92rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .profile-triple-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .btn-save-profile {
+    align-self: flex-start;
+    border-radius: 999px !important;
+    padding: 11px 24px !important;
+    margin-top: 4px;
+  }
+  @media (max-width: 900px) {
+    .profile-layout {
+      grid-template-columns: 1fr;
+    }
+    .profile-triple-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
 
-  <div class="form-grid">
-    <div class="info-box">
-      <span class="muted">Jurusan</span>
-      <h3>{{ user_profile.jurusan if user_profile else 'Belum dimuat' }}</h3>
+{% block content %}
+<div class="profile-layout">
+  <!-- Kolom Kiri: Kartu Ringkasan Profil -->
+  <section class="card profile-summary-card">
+    <div class="profile-avatar-lg" aria-hidden="true">
+      {{ profile_data.nama[0]|upper }}
     </div>
-    <div class="info-box">
-      <span class="muted">Angkatan</span>
-      <h3>{{ user_profile.angkatan if user_profile else 'Belum dimuat' }}</h3>
+    <h1>{{ profile_data.nama }}</h1>
+    <p class="profile-handle">@{{ profile_data.username }}</p>
+
+    <span class="profile-academic-badge">
+      {{ profile_data.program }} · {{ profile_data.jurusan }} {{ profile_data.angkatan }}
+    </span>
+
+    <div class="profile-metrics">
+      <div class="metric-box">
+        <span class="metric-value">{{ uploads_count }}</span>
+        <span class="metric-label">Uploads</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-value">{{ quizzes_count }}</span>
+        <span class="metric-label">Quizzes</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-value">{{ avg_score }}%</span>
+        <span class="metric-label">Avg Score</span>
+      </div>
     </div>
-    <div class="info-box">
-      <span class="muted">Palet Warna Aktif</span>
-      <h3>{{ ui.palettes[ui.palette].label }}</h3>
-    </div>
-    <div class="info-box">
-      <span class="muted">Mode &amp; Bahasa</span>
-      <h3>{{ ui.theme|capitalize }} · {{ ui.lang|upper }}</h3>
-    </div>
-  </div>
-</section>
+  </section>
+
+  <!-- Kolom Kanan: Form Edit Profil -->
+  <section class="card profile-edit-card">
+    <h2>Edit Profil</h2>
+
+    <form method="post" action="{{ url_for('prefs.profile') }}" class="profile-edit-form">
+      <label>
+        <span>Nama Lengkap *</span>
+        <input
+          type="text"
+          name="nama"
+          value="{{ profile_data.nama }}"
+          required
+          maxlength="120"
+          placeholder="Masukkan nama lengkap"
+        >
+      </label>
+
+      <div class="profile-triple-row">
+        <label>
+          <span>Program *</span>
+          <select name="program" required>
+            {% for prog in programs %}
+              <option value="{{ prog }}" {% if profile_data.program == prog %}selected{% endif %}>{{ prog }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Jurusan *</span>
+          <select name="jurusan" required>
+            {% for maj in majors %}
+              <option value="{{ maj }}" {% if profile_data.jurusan == maj %}selected{% endif %}>{{ maj }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Angkatan *</span>
+          <select name="angkatan" required>
+            {% for yr in years %}
+              <option value="{{ yr }}" {% if profile_data.angkatan == yr %}selected{% endif %}>{{ yr }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-save-profile">Simpan Perubahan</button>
+    </form>
+  </section>
+</div>
 {% endblock %}
