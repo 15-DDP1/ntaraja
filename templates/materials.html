@@ -1,83 +1,128 @@
 {% extends "base.html" %}
-{% block title %}{{ ui.t.nav_materials }} | {{ ui.brand_name }}{% endblock %}
-{% block page_title %}{{ ui.t.nav_materials }}{% endblock %}
+{% block title %}Lihat Materi — ArsipKating{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<div class="catalog-header">
   <div>
-    <h1>Katalog Arsip &amp; Materi</h1>
-    <p class="muted">Cari rangkuman, soal quiz, UTS, dan UAS berdasarkan mata kuliah, bab, atau kategori.</p>
+    <h1>Katalog Arsip & Materi</h1>
+    <p class="muted">Cari rangkuman, soal quiz, UTS, dan UAS berdasarkan mata kuliah, tahun, atau semester.</p>
   </div>
-  <a class="btn btn-primary" href="{{ url_for('materials.upload', matkul=filters.matkul) }}">+ {{ ui.t.nav_upload }}</a>
-</section>
+  <a class="button button-primary" href="{{ url_for('materials.upload') }}">+ Upload Arsip & Soal</a>
+</div>
 
-<form method="get" class="card filter-grid">
-  <label>Mata kuliah
-    <select name="matkul">
-      <option value="">Semua mata kuliah</option>
+<form method="get" class="card filter-panel">
+  <!-- Baris 1: Pencarian, Mata Kuliah, Kategori, Tahun, Semester -->
+  <div class="filter-row-top">
+    <input
+      type="text"
+      name="q"
+      value="{{ filters.q }}"
+      placeholder="Cari judul atau bab..."
+      aria-label="Cari judul atau bab"
+    >
+
+    <select name="matkul" aria-label="Mata kuliah">
+      <option value="">Semua Matkul</option>
       {% for sem, courses in courses_by_semester.items() %}
-        <optgroup label="Semester {{ sem }}">
-          {% for course in courses %}
-            <option value="{{ course }}" {% if filters.matkul == course %}selected{% endif %}>{{ course }}</option>
-          {% endfor %}
-        </optgroup>
+      <optgroup label="Semester {{ sem }}">
+        {% for course in courses %}
+        <option value="{{ course }}" {% if filters.matkul == course %}selected{% endif %}>{{ course }}</option>
+        {% endfor %}
+      </optgroup>
       {% endfor %}
     </select>
-  </label>
 
-  <label>Bab
-    <input name="bab" value="{{ filters.bab }}" placeholder="Semua bab">
-  </label>
-
-  <label>Kategori
-    <select name="kategori">
-      <option value="">Semua kategori</option>
+    <select name="kategori" aria-label="Kategori">
+      <option value="">Semua Kategori</option>
       {% for category in categories %}
-        <option value="{{ category }}" {% if filters.kategori == category %}selected{% endif %}>{{ category }}</option>
+      <option value="{{ category }}" {% if filters.kategori == category %}selected{% endif %}>
+        {% if category == 'Quiz' %}Soal Quiz{% else %}{{ category }}{% endif %}
+      </option>
       {% endfor %}
     </select>
-  </label>
 
-  <label class="check-row">
-    <input type="checkbox" name="can_be_quiz" value="1" {% if filters.can_be_quiz %}checked{% endif %}>
-    <span>Bisa dijadikan quiz</span>
-  </label>
+    <select name="tahun" aria-label="Tahun">
+      <option value="">Semua Tahun</option>
+      {% for yr in available_years %}
+      <option value="{{ yr }}" {% if filters.tahun == yr %}selected{% endif %}>{{ yr }}</option>
+      {% endfor %}
+    </select>
 
-  <div class="wide actions">
-    <button class="btn btn-primary" type="submit">Terapkan Filter</button>
-    <a class="btn btn-secondary" href="{{ url_for('materials.list_materials') }}">Reset</a>
+    <select name="semester" aria-label="Semester">
+      <option value="">Semua Semester</option>
+      {% for sem in courses_by_semester.keys() %}
+      <option value="{{ sem }}" {% if filters.semester == sem|string %}selected{% endif %}>Semester {{ sem }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Baris 2: Status Answer Key, Urutan, Tombol Terapkan, Penghitung Arsip & Reset -->
+  <div class="filter-row-bottom">
+    <div class="filter-controls-left">
+      <select name="answer_key" aria-label="Status Answer Key">
+        <option value="" {% if not filters.answer_key %}selected{% endif %}>Status Answer Key: Semua</option>
+        <option value="yes" {% if filters.answer_key == 'yes' %}selected{% endif %}>Ada Answer Key / Quiz</option>
+        <option value="no" {% if filters.answer_key == 'no' %}selected{% endif %}>Tanpa Answer Key</option>
+      </select>
+
+      <select name="sort" aria-label="Urutkan">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Urutkan: Terbaru</option>
+        <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Urutkan: Terlama</option>
+        <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Urutkan: Judul (A–Z)</option>
+      </select>
+
+      <button class="button button-primary" type="submit">Terapkan</button>
+    </div>
+
+    <div class="filter-controls-right">
+      <span class="archive-count">{{ materials|length }} arsip</span>
+      <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">Reset</a>
+    </div>
   </div>
 </form>
 
 {% if materials %}
-  <div class="material-grid">
-    {% for item in materials %}
-      <article class="card material-card">
-        <div>
-          <div class="badges">
-            <span class="badge">{{ item.kategori }}</span>
-            <span class="badge badge-semester">Semester {{ item.semester }}</span>
-            {% if item.can_be_quiz %}
-              <span class="badge badge-good">Bisa dijadikan quiz</span>
-            {% endif %}
-          </div>
-          <h2>{{ item.judul }}</h2>
-          <p class="muted">{{ item.matkul }}{% if item.bab %} · {{ item.bab }}{% endif %}</p>
-        </div>
-
-        {% if item.file_url %}
-          <a class="btn btn-secondary btn-sm" href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer">
-            Lihat / Unduh File
-          </a>
+<div class="material-grid">
+  {% for item in materials %}
+  <article class="card material-card">
+    <div class="card-body">
+      <div class="badges">
+        <span class="badge badge-cat-{{ item.kategori|lower }}">
+          {% if item.kategori == 'Quiz' %}Soal Quiz{% else %}{{ item.kategori }}{% endif %}
+        </span>
+        <span class="badge badge-neutral">
+          Sem {{ item.semester }}{% if item.display_year %} · {{ item.display_year }}{% endif %}
+        </span>
+        {% if item.has_answer_key %}
+        <span class="badge badge-key">Ada Answer Key</span>
         {% endif %}
-      </article>
-    {% endfor %}
-  </div>
+      </div>
+
+      <h2>{{ item.judul }}</h2>
+      <p class="material-sub">
+        {{ item.matkul }}{% if item.bab %} · {{ item.bab }}{% endif %}
+      </p>
+    </div>
+
+    <div class="card-footer">
+      <span class="uploader-name">{{ item.uploader_name }}</span>
+      {% if item.file_url %}
+      <a class="button button-primary btn-preview" href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer">
+        Detail / Pratinjau
+      </a>
+      {% else %}
+      <span class="muted small-note">Soal Bank</span>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
 {% else %}
-  <section class="card empty-state">
-    <p>Belum ada arsip yang sesuai dengan filter ini.</p>
-    <a class="btn btn-primary" href="{{ url_for('materials.upload', matkul=filters.matkul) }}">Upload Arsip Pertama</a>
-  </section>
+<section class="card empty-state">
+  <h3>Belum ada arsip yang sesuai</h3>
+  <p class="muted">Coba ubah filter pencarianmu atau unggah arsip baru untuk mata kuliah ini.</p>
+  <a class="button button-primary" href="{{ url_for('materials.upload') }}">Upload Arsip</a>
+</section>
 {% endif %}
 {% endblock %}
