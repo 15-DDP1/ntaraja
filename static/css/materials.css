@@ -290,3 +290,6 @@
     grid-column: 1 / -1;
   }
 }
+.form-grid input[type="hidden"] {
+  display: none !important;
+}

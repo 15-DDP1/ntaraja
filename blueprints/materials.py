@@ -60,6 +60,7 @@ def upload():
             selected_matkul=request.args.get("matkul", ""),
             selected_jenis=request.args.get("jenis", "Materi"),
             mode=request.args.get("mode", "arsip"),
+            form_data={},
         )
 
     mode = request.form.get("mode", "arsip")
