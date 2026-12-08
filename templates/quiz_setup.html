@@ -1,46 +1,193 @@
 {% extends "base.html" %}
-{% block title %}Pengaturan Quiz | {{ ui.brand_name }}{% endblock %}
+{% block title %}Mainkan Quiz | {{ ui.brand_name }}{% endblock %}
 {% block page_title %}{{ ui.t.nav_quiz }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">{% endblock %}
 
+{% block extra_css %}
+<style>
+  .quiz-custom-card {
+    max-width: 980px;
+    padding: 24px 26px;
+  }
+  .quiz-custom-card h1 {
+    margin: 0 0 4px;
+    font-size: 1.35rem;
+  }
+  .quiz-custom-card .subtitle {
+    margin: 0 0 20px;
+  }
+  .quiz-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .quiz-filter-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text, #0f172a);
+  }
+  .quiz-filter-grid select,
+  .quiz-filter-grid input[type="number"] {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #dbe3ee);
+    background: var(--surface, #ffffff);
+    color: var(--text, #0f172a);
+    font-size: 0.9rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .timer-split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 8px;
+  }
+  .quiz-match-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: var(--surface-subtle, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+  }
+  .match-eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted, #64748b);
+    margin-bottom: 3px;
+  }
+  .match-count-text {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+  }
+  .match-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-pill {
+    border-radius: 999px !important;
+    padding: 10px 20px !important;
+  }
+  @media (max-width: 820px) {
+    .quiz-filter-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="card quiz-setup-card">
-  <span class="hero-eyebrow">Latihan Interaktif</span>
-  <h1>Atur &amp; Mulai Quiz</h1>
-  <p class="subtitle">Pilih mata kuliah, filter bab atau status kunci jawaban, serta aktifkan timer opsional untuk simulasi ujian.</p>
+<section class="card quiz-custom-card">
+  <h1>Kustomisasi Quiz</h1>
+  <p class="subtitle">Kosongkan / biarkan "Semua" untuk menyertakan seluruh pilihan.</p>
 
-  <form method="post" action="{{ url_for('quiz.start') }}" class="form-stack">
-    <label>Mata kuliah *
-      <select name="matkul" required>
-        {% for sem, courses in courses_by_semester.items() %}
-          <optgroup label="Semester {{ sem }}">
-            {% for course in courses %}
-              <option value="{{ course }}" {% if selected_matkul == course %}selected{% endif %}>{{ course }}</option>
+  <form method="post" action="{{ url_for('quiz.start') }}">
+    <div class="quiz-filter-grid">
+      <label>
+        <span>Mata Kuliah *</span>
+        <select name="matkul">
+          <option value="" {% if not filters.matkul %}selected{% endif %}>Semua Mata Kuliah</option>
+          {% for sem, courses in courses_by_semester.items() %}
+            <optgroup label="Semester {{ sem }}">
+              {% for course in courses %}
+                <option value="{{ course }}" {% if filters.matkul == course %}selected{% endif %}>{{ course }}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Kategori *</span>
+        <select name="kategori">
+          <option value="" {% if not filters.kategori %}selected{% endif %}>Semua Kategori</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if filters.kategori == cat %}selected{% endif %}>
+              {% if cat == 'Quiz' %}Soal Quiz{% else %}{{ cat }}{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Tahun *</span>
+        <select name="tahun">
+          <option value="" {% if not filters.tahun %}selected{% endif %}>Semua Tahun</option>
+          {% for yr in years %}
+            <option value="{{ yr }}" {% if filters.tahun == yr %}selected{% endif %}>{{ yr }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Semester *</span>
+        <select name="semester">
+          <option value="" {% if not filters.semester %}selected{% endif %}>Semua Semester</option>
+          {% for sem in courses_by_semester.keys() %}
+            <option value="{{ sem }}" {% if filters.semester == sem|string %}selected{% endif %}>Semester {{ sem }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Status Answer Key</span>
+        <select name="status_kunci">
+          <option value="all" {% if filters.status_kunci == 'all' %}selected{% endif %}>Semua (Ada &amp; Belum Ada)</option>
+          <option value="ada" {% if filters.status_kunci == 'ada' %}selected{% endif %}>Ada Answer Key</option>
+          <option value="belum" {% if filters.status_kunci == 'belum' %}selected{% endif %}>Belum Ada Answer Key</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Opsi Timer (Pilih / Custom Menit)</span>
+        <div class="timer-split">
+          <select name="durasi_menit" aria-label="Pilihan durasi timer">
+            {% for val, label in timer_options %}
+              <option value="{{ val }}" {% if filters.durasi_menit == val %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
-          </optgroup>
-        {% endfor %}
-      </select>
-    </label>
+          </select>
+          <input
+            type="number"
+            name="custom_durasi"
+            min="1"
+            max="180"
+            value="{{ filters.custom_durasi }}"
+            placeholder="Custom (mnt)"
+            aria-label="Durasi timer custom dalam menit"
+          >
+        </div>
+      </label>
+    </div>
 
-    <label>Bab (opsional)
-      <input name="bab" placeholder="Kosongkan untuk semua bab">
-    </label>
+    <div class="quiz-match-banner">
+      <div>
+        <span class="match-eyebrow">SOAL COCOK</span>
+        <p class="match-count-text">{{ total_matched }} soal ditemukan ({{ pg_count }} PG, {{ essay_count }} Essay)</p>
+      </div>
 
-    <label>Status kunci jawaban
-      <select name="status_kunci">
-        <option value="all">Tampilkan semua (Ada maupun Belum Ada Kunci)</option>
-        <option value="ada">Hanya yang ada kunci jawaban</option>
-        <option value="belum">Hanya yang belum ada kunci jawaban</option>
-      </select>
-    </label>
-
-    <label>Durasi timer dalam menit (opsional)
-      <input type="number" name="durasi_menit" min="1" max="180" placeholder="Kosongkan jika tanpa timer">
-    </label>
-
-    <div class="actions">
-      <button class="btn btn-primary" type="submit">Mulai Quiz</button>
-      <a class="btn btn-secondary" href="{{ url_for('home.index') }}">Kembali</a>
+      <div class="match-actions">
+        <button class="btn btn-secondary btn-pill" type="submit" formmethod="get" formaction="{{ url_for('quiz.setup') }}">
+          Cek Soal Cocok
+        </button>
+        <button class="btn btn-primary btn-pill" type="submit">
+          Mulai Quiz &rarr;
+        </button>
+      </div>
     </div>
   </form>
 </section>
