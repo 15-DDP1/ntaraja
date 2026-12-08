@@ -1865,3 +1865,15 @@ input:focus, select:focus, textarea:focus {
   .landing-header-inner, .topbar { height: auto; min-height: 64px; flex-wrap: wrap; gap: 8px; padding-block: 10px; }
   .home-grid, .filter-grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.sidebar-link .nav-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.sidebar-link:hover .nav-icon,
+.sidebar-link.active .nav-icon {
+  opacity: 1;
+}
