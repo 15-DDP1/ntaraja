@@ -2,69 +2,270 @@
 {% block title %}{{ ui.t.nav_home }} | {{ ui.brand_name }}{% endblock %}
 {% block page_title %}{{ ui.t.nav_home }}{% endblock %}
 
+{% block extra_css %}
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0 22px;
+  }
+  .stat-card {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+  }
+  .stat-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    line-height: 1.1;
+  }
+  .service-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .service-icon-blue {
+    background: var(--primary-soft, #dbeafe);
+    color: var(--primary, #2563eb);
+  }
+  .service-icon-amber {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  .quick-row-two {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 8px;
+  }
+  .recent-section {
+    margin-top: 24px;
+    padding: 20px;
+  }
+  .recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .recent-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .recent-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--primary, #2563eb);
+    text-decoration: none;
+  }
+  .recent-link:hover {
+    text-decoration: underline;
+  }
+  .recent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .recent-item {
+    display: block;
+    padding: 14px 16px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 12px;
+    background: var(--surface-subtle, #f8fafc);
+    text-decoration: none;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .recent-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary, #2563eb);
+  }
+  .recent-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary, #2563eb);
+    margin-bottom: 4px;
+  }
+  .recent-title {
+    margin: 0 0 4px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recent-sub {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted, #64748b);
+  }
+  @media (max-width: 900px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .recent-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="card hero-card">
   <div>
     <h1>Halo, {{ session.get('display_name', 'Mahasiswa') }}!</h1>
-    <p class="subtitle">Pilih layanan, semester, dan mata kuliah untuk langsung mengakses arsip atau mulai latihan kuis.</p>
+    <p class="subtitle">Pilih fitur di bawah untuk mengunggah arsip, latihan kuis, atau menelusuri materi.</p>
   </div>
   <div class="actions">
-    <a href="{{ url_for('materials.upload') }}" class="btn btn-secondary">+ {{ ui.t.nav_upload }}</a>
+    <a href="{{ url_for('materials.upload') }}" class="btn btn-secondary">+ Upload Arsip &amp; Soal</a>
     <a href="{{ url_for('quiz.setup') }}" class="btn btn-secondary">{{ ui.t.nav_quiz }}</a>
   </div>
 </section>
 
+<!-- 4 Kartu Statistik -->
+<section class="stats-grid" aria-label="Ringkasan Statistik">
+  <div class="card stat-card">
+    <span class="stat-label">Total Materi</span>
+    <span class="stat-value">{{ stats.total_materi }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Total Bank Soal</span>
+    <span class="stat-value">{{ stats.total_soal }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Quiz Selesai</span>
+    <span class="stat-value">{{ stats.quiz_selesai }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Upload Anda</span>
+    <span class="stat-value">{{ stats.upload_anda }}</span>
+  </div>
+</section>
+
+<!-- 3 Kartu Layanan Utama -->
 <div class="home-grid">
-  {% for num, key, title, description in [
-    ('01', 'upload', ui.t.nav_upload, 'Bagikan materi kuliah, rangkuman, soal Quiz, UTS, atau UAS.'),
-    ('02', 'materials', ui.t.nav_materials, 'Cari arsip lintas angkatan berdasarkan mata kuliah dan bab.'),
-    ('03', 'quiz', ui.t.nav_quiz, 'Latihan soal dari bank soal bersama lengkap dengan timer opsional.')
-  ] %}
+  <!-- Kartu 1: Upload Arsip & Soal -->
   <section class="card menu-card">
-    <div class="feature-icon">{{ num }}</div>
-    <h2>{{ title }}</h2>
-    <p class="subtitle">{{ description }}</p>
+    <div class="service-icon service-icon-blue" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+    </div>
+    <h2>Upload Arsip &amp; Soal</h2>
+    <p class="subtitle">Unggah materi kuliah, soal Quiz, UTS, atau UAS lengkap dengan opsi answer key.</p>
 
-    <form method="get" action="{{ url_for('home.index') }}" class="form-stack">
-      <input type="hidden" name="menu" value="{{ key }}">
-      <label>Semester
-        <select name="semester" required>
-          <option value="">Pilih semester</option>
-          {% for sem in semesters %}
-            <option value="{{ sem }}" {% if menu == key and semester == sem %}selected{% endif %}>
-              Semester {{ sem }}
-            </option>
+    <form method="get" action="{{ url_for('home.go') }}" class="form-stack">
+      <input type="hidden" name="menu" value="upload">
+      <div class="quick-row-two">
+        <select name="jenis" aria-label="Jenis arsip">
+          <option value="Materi">Materi</option>
+          <option value="Quiz">Soal Quiz</option>
+          <option value="UTS">UTS</option>
+          <option value="UAS">UAS</option>
+        </select>
+        <select name="matkul" required aria-label="Pilih mata kuliah">
+          {% for sem, sem_courses in courses_by_semester.items() %}
+            <optgroup label="Semester {{ sem }}">
+              {% for course in sem_courses %}
+                <option value="{{ course }}">{{ course }}</option>
+              {% endfor %}
+            </optgroup>
           {% endfor %}
         </select>
-      </label>
-      <button class="btn btn-secondary btn-block" type="submit">Tampilkan Mata Kuliah</button>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Lanjut Upload &rarr;</button>
     </form>
-
-    {% if menu == key and semester and courses %}
-    <form method="get" action="{{ url_for('home.go') }}" class="form-stack top-gap">
-      <input type="hidden" name="menu" value="{{ key }}">
-      <input type="hidden" name="semester" value="{{ semester }}">
-      {% if key == 'upload' %}
-        <label>Jenis arsip
-          <select name="jenis">
-            <option>Materi</option>
-            <option>Quiz</option>
-            <option>UTS</option>
-            <option>UAS</option>
-          </select>
-        </label>
-      {% endif %}
-      <label>Mata kuliah
-        <select name="matkul" required>
-          {% for course in courses %}
-            <option value="{{ course }}">{{ course }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <button class="btn btn-primary btn-block" type="submit">Lanjut</button>
-    </form>
-    {% endif %}
   </section>
-  {% endfor %}
+
+  <!-- Kartu 2: Mainkan Quiz -->
+  <section class="card menu-card">
+    <div class="service-icon service-icon-amber" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+    </div>
+    <h2>Mainkan Quiz</h2>
+    <p class="subtitle">Kustomisasi latihan berdasarkan matkul, tahun, semester, kunci jawaban, dan timer.</p>
+
+    <form method="get" action="{{ url_for('home.go') }}" class="form-stack">
+      <input type="hidden" name="menu" value="quiz">
+      <select name="matkul" aria-label="Mata kuliah quiz">
+        <option value="">Semua Mata Kuliah</option>
+        {% for sem, sem_courses in courses_by_semester.items() %}
+          <optgroup label="Semester {{ sem }}">
+            {% for course in sem_courses %}
+              <option value="{{ course }}">{{ course }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary btn-block" type="submit">Atur &amp; Mulai Quiz &rarr;</button>
+    </form>
+  </section>
+
+  <!-- Kartu 3: Lihat Materi -->
+  <section class="card menu-card">
+    <div class="service-icon service-icon-blue" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </div>
+    <h2>Lihat Materi</h2>
+    <p class="subtitle">Jelajahi katalog arsip kating dengan pencarian cepat dan filter multi-kriteria.</p>
+
+    <form method="get" action="{{ url_for('home.go') }}" class="form-stack">
+      <input type="hidden" name="menu" value="materials">
+      <select name="matkul" aria-label="Mata kuliah materi">
+        <option value="">Semua Mata Kuliah</option>
+        {% for sem, sem_courses in courses_by_semester.items() %}
+          <optgroup label="Semester {{ sem }}">
+            {% for course in sem_courses %}
+              <option value="{{ course }}">{{ course }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary btn-block" type="submit">Buka Katalog Materi &rarr;</button>
+    </form>
+  </section>
 </div>
+
+<!-- Bagian Aktivitas Terbaru -->
+<section class="card recent-section">
+  <div class="recent-header">
+    <h2>Aktivitas Terbaru</h2>
+    <a href="{{ url_for('prefs.history') }}" class="recent-link">Lihat Semua History &rarr;</a>
+  </div>
+
+  {% if recent_activities %}
+  <div class="recent-grid">
+    {% for act in recent_activities %}
+    <a href="{{ act.url }}" class="recent-item" {% if act.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
+      <span class="recent-tag">{{ act.type }}</span>
+      <p class="recent-title">{{ act.title }}</p>
+      <p class="recent-sub">{{ act.subtitle }}</p>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="subtitle">Belum ada aktivitas terbaru. Mulai unggah arsip atau kerjakan latihan kuis!</p>
+  {% endif %}
+</section>
 {% endblock %}
+
