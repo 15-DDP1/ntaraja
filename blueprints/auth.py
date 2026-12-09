@@ -1,6 +1,10 @@
 import hmac
 import os
 import secrets
+import sqlite3
+import time
+from contextlib import closing
+from pathlib import Path
 import xml.etree.ElementTree as ET
 from functools import wraps
 from urllib.parse import urlencode, urlsplit
@@ -40,6 +44,7 @@ def sso():
             and request.host_url.rstrip("/") != f"{target.scheme}://{target.netloc}"):
         return redirect(f"{target.scheme}://{target.netloc}{url_for('auth.sso')}")
     session.clear()
+    session["cas_attempt"] = secrets.token_urlsafe(32)
     session["cas_service"] = service
     server = os.getenv("CAS_SERVER", "https://sso.ui.ac.id/cas2").rstrip("/")
     return redirect(f"{server}/login?" + urlencode({"service": service}))
@@ -102,10 +107,53 @@ def _validate_ticket(ticket, service):
                     or attrs.findtext("cas:cn", "", ns).strip())
     return username, fullname or username
 
+def _validate_once(attempt, ticket, service):
+    # Shared by Flask workers using the same instance directory.
+    folder = Path(current_app.instance_path)
+    folder.mkdir(parents=True, exist_ok=True)
+    fingerprint = hmac.digest(current_app.secret_key.encode(), ticket.encode(), "sha256").hex()
+    with closing(sqlite3.connect(folder / "cas_attempts.sqlite3", isolation_level=None)) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS attempts (
+            attempt TEXT PRIMARY KEY, ticket TEXT NOT NULL, started REAL NOT NULL,
+            username TEXT, fullname TEXT, error TEXT
+        )""")
+        db.execute("DELETE FROM attempts WHERE started < ?", (time.time() - 120,))
+        claimed = db.execute(
+            "INSERT OR IGNORE INTO attempts (attempt,ticket,started) VALUES (?,?,?)",
+            (attempt, fingerprint, time.time()),
+        ).rowcount
+        if claimed:
+            try:
+                username, fullname = _validate_ticket(ticket, service)
+            except (requests.RequestException, CasFailure) as exc:
+                error = str(exc) if isinstance(exc, CasFailure) else type(exc).__name__
+                db.execute("UPDATE attempts SET error=? WHERE attempt=?", (error, attempt))
+                raise
+            db.execute("UPDATE attempts SET username=?,fullname=? WHERE attempt=?",
+                       (username, fullname, attempt))
+            return username, fullname
+
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            row = db.execute("SELECT ticket,username,fullname,error FROM attempts WHERE attempt=?",
+                             (attempt,)).fetchone()
+            if not row or row[0] != fingerprint:
+                raise CasFailure("Percobaan login sudah berubah. Mulai kembali.")
+            if row[3]:
+                raise CasFailure(row[3])
+            if row[1]:
+                return row[1], row[2]
+            time.sleep(0.1)
+        raise CasFailure("Validasi pertama belum selesai. Mulai login kembali.")
+
+
 @auth_bp.route("/callback")
 def callback():
     service = session.pop("cas_service", None)
-    if not service:
+    attempt = session.pop("cas_attempt", None)
+    if not service and session.get("user_id"):
+        return redirect(url_for(session.get("cas_destination", "home.index")))
+    if not service or not attempt:
         flash("Mulai login dari aplikasi ini.", "error")
         return redirect(url_for("auth.login"))
     ticket = request.args.get("ticket")
@@ -116,8 +164,8 @@ def callback():
     ref = hmac.digest(current_app.secret_key.encode(), ticket.encode(), "sha256").hex()[:16]
     current_app.logger.info("Mulai validasi CAS ref=%s", ref)
     try:
-        username, fullname = _validate_ticket(ticket, service)
-    except (requests.RequestException, CasFailure) as exc:
+        username, fullname = _validate_once(attempt, ticket, service)
+    except (requests.RequestException, CasFailure, sqlite3.Error, OSError) as exc:
         detail = str(exc) if isinstance(exc, CasFailure) else type(exc).__name__
         current_app.logger.warning("Validasi SSO UI gagal ref=%s: %s", ref, detail)
         flash(f"Login SSO UI gagal. {detail}", "error")
@@ -130,6 +178,7 @@ def callback():
     session["display_name"] = fullname
     try:
         if not _profile_exists(username):
+            session["cas_destination"] = "auth.profile"
             return redirect(url_for("auth.profile"))
     except Exception:
         session.clear()
@@ -158,6 +207,7 @@ def profile():
                 "id": session["user_id"], "nama": nama or session["username"],
                 "jurusan": jurusan, "angkatan": int(angkatan_raw),
             }).execute()
+            session.pop("cas_destination", None)
             flash("Profil berhasil disimpan.", "success")
             return redirect(url_for("home.index"))
         except Exception:
