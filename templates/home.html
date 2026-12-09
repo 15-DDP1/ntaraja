@@ -36,10 +36,6 @@
     <h1>{{ ui.t.home_hello }}, {{ session.get('display_name', 'Mahasiswa') }}!</h1>
     <p class="subtitle">{{ ui.t.home_subtitle }}</p>
   </div>
-  <div class="actions">
-    <a href="{{ url_for('materials.upload') }}" class="btn btn-secondary">{{ ui.t.home_cta_upload }}</a>
-    <a href="{{ url_for('quiz.setup') }}" class="btn btn-secondary">{{ ui.t.nav_quiz }}</a>
-  </div>
 </section>
 
 <section class="stats-grid">
