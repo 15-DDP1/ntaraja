@@ -164,7 +164,6 @@ def profile():
         nama = request.form.get("nama", "").strip()
         program = request.form.get("program", "").strip()
         jurusan = request.form.get("jurusan", "").strip()
-        angkatan_raw = request.form.get("angkatan", "").strip()
 
         if not nama:
             flash("Nama lengkap tidak boleh kosong.", "error")
@@ -173,7 +172,6 @@ def profile():
         session["display_name"] = nama
         session["program"] = program
         session["jurusan"] = jurusan
-        session["angkatan"] = angkatan_raw
 
         try:
             from supabase_client import get_profile_client
@@ -181,7 +179,6 @@ def profile():
             payload = {
                 "nama": nama,
                 "jurusan": jurusan,
-                "angkatan": int(angkatan_raw) if angkatan_raw.isdigit() else angkatan_raw,
             }
             if program:
                 payload["program"] = program

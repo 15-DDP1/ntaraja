@@ -126,6 +126,11 @@
       grid-template-columns: 1fr;
     }
   }
+  .profile-edit-form input[disabled] {
+    background: var(--surface-subtle, #f1f5f9);
+    color: var(--text-muted, #64748b);
+    cursor: not-allowed;
+  }
 </style>
 {% endblock %}
 
@@ -196,13 +201,14 @@
         </label>
 
         <label>
-          <span>Angkatan *</span>
-          <select name="angkatan" required>
-            {% for yr in years %}
-              <option value="{{ yr }}" {% if profile_data.angkatan == yr %}selected{% endif %}>{{ yr }}</option>
-            {% endfor %}
-          </select>
-        </label>
+       <span>Angkatan (Tetap)</span>
+       <input
+         type="text"
+         value="{{ profile_data.angkatan }}"
+         disabled
+         aria-label="Angkatan tetap sesuai pendaftaran awal"
+       >
+     </label>
       </div>
 
       <button type="submit" class="btn btn-primary btn-save-profile">Simpan Perubahan</button>
