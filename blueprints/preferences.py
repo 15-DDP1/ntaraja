@@ -152,49 +152,13 @@ def settings():
     return render_template("settings.html")
 
 
-@prefs_bp.route("/profile", methods=["GET", "POST"])
+@prefs_bp.route("/profile")
 @login_required
 def profile():
     user_id = session["user_id"]
-    programs = ["Reguler", "Kelas Internasional (KKI)", "Paralel", "Magister", "Doktor"]
-    majors = ["Ilmu Komputer", "Sistem Informasi", "Teknologi Informasi", "Ilmu Komputasi"]
-    years = [str(y) for y in range(2026, 2017, -1)]
-
-    if request.method == "POST":
-        nama = request.form.get("nama", "").strip()
-        program = request.form.get("program", "").strip()
-        jurusan = request.form.get("jurusan", "").strip()
-
-        if not nama:
-            flash("Nama lengkap tidak boleh kosong.", "error")
-            return redirect(url_for("prefs.profile"))
-
-        session["display_name"] = nama
-        session["program"] = program
-        session["jurusan"] = jurusan
-
-        try:
-            from supabase_client import get_profile_client
-            client = get_profile_client()
-            payload = {
-                "nama": nama,
-                "jurusan": jurusan,
-            }
-            if program:
-                payload["program"] = program
-            try:
-                client.table("users").update(payload).eq("id", user_id).execute()
-            except Exception:
-                payload.pop("program", None)
-                client.table("users").update(payload).eq("id", user_id).execute()
-        except Exception:
-            current_app.logger.debug("Supabase user update skipped or unavailable")
-
-        flash("Perubahan profil berhasil disimpan.", "success")
-        return redirect(url_for("prefs.profile"))
-
     user_profile = None
     uploads_count = 0
+
     try:
         from supabase_client import get_profile_client, get_supabase_client
         rows = (
@@ -249,9 +213,6 @@ def profile():
         "profile.html",
         user_profile=user_profile,
         profile_data=profile_data,
-        programs=programs,
-        majors=majors,
-        years=years,
         uploads_count=uploads_count,
         quizzes_count=quizzes_count,
         avg_score=avg_score,

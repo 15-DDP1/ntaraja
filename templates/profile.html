@@ -75,19 +75,19 @@
     color: var(--text-muted, #64748b);
     margin-top: 2px;
   }
-  .profile-edit-card {
+  .profile-detail-card {
     padding: 26px 28px;
   }
-  .profile-edit-card h2 {
+  .profile-detail-card h2 {
     margin: 0 0 18px;
     font-size: 1.2rem;
   }
-  .profile-edit-form {
+  .profile-readonly-list {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
-  .profile-edit-form label {
+  .readonly-field {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -95,28 +95,22 @@
     font-weight: 600;
     color: var(--text, #0f172a);
   }
-  .profile-edit-form input,
-  .profile-edit-form select {
+  .readonly-field input {
     height: 42px;
     padding: 0 14px;
     border-radius: 10px;
     border: 1px solid var(--border, #dbe3ee);
-    background: var(--surface, #ffffff);
-    color: var(--text, #0f172a);
+    background: var(--surface-subtle, #f1f5f9);
+    color: var(--text-muted, #475569);
     font-size: 0.92rem;
     width: 100%;
     box-sizing: border-box;
+    cursor: default;
   }
   .profile-triple-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
-  }
-  .btn-save-profile {
-    align-self: flex-start;
-    border-radius: 999px !important;
-    padding: 11px 24px !important;
-    margin-top: 4px;
   }
   @media (max-width: 900px) {
     .profile-layout {
@@ -125,11 +119,6 @@
     .profile-triple-row {
       grid-template-columns: 1fr;
     }
-  }
-  .profile-edit-form input[disabled] {
-    background: var(--surface-subtle, #f1f5f9);
-    color: var(--text-muted, #64748b);
-    cursor: not-allowed;
   }
 </style>
 {% endblock %}
@@ -164,55 +153,33 @@
     </div>
   </section>
 
-  <!-- Kolom Kanan: Form Edit Profil -->
-  <section class="card profile-edit-card">
-    <h2>Edit Profil</h2>
+  <!-- Kolom Kanan: Kartu Profil (Hanya Lihat) -->
+  <section class="card profile-detail-card">
+    <h2>Profil</h2>
 
-    <form method="post" action="{{ url_for('prefs.profile') }}" class="profile-edit-form">
-      <label>
-        <span>Nama Lengkap *</span>
-        <input
-          type="text"
-          name="nama"
-          value="{{ profile_data.nama }}"
-          required
-          maxlength="120"
-          placeholder="Masukkan nama lengkap"
-        >
+    <div class="profile-readonly-list">
+      <label class="readonly-field">
+        <span>Nama Lengkap</span>
+        <input type="text" value="{{ profile_data.nama }}" disabled>
       </label>
 
       <div class="profile-triple-row">
-        <label>
-          <span>Program *</span>
-          <select name="program" required>
-            {% for prog in programs %}
-              <option value="{{ prog }}" {% if profile_data.program == prog %}selected{% endif %}>{{ prog }}</option>
-            {% endfor %}
-          </select>
+        <label class="readonly-field">
+          <span>Program</span>
+          <input type="text" value="{{ profile_data.program }}" disabled>
         </label>
 
-        <label>
-          <span>Jurusan *</span>
-          <select name="jurusan" required>
-            {% for maj in majors %}
-              <option value="{{ maj }}" {% if profile_data.jurusan == maj %}selected{% endif %}>{{ maj }}</option>
-            {% endfor %}
-          </select>
+        <label class="readonly-field">
+          <span>Jurusan</span>
+          <input type="text" value="{{ profile_data.jurusan }}" disabled>
         </label>
 
-        <label>
-       <span>Angkatan (Tetap)</span>
-       <input
-         type="text"
-         value="{{ profile_data.angkatan }}"
-         disabled
-         aria-label="Angkatan tetap sesuai pendaftaran awal"
-       >
-     </label>
+        <label class="readonly-field">
+          <span>Angkatan</span>
+          <input type="text" value="{{ profile_data.angkatan }}" disabled>
+        </label>
       </div>
-
-      <button type="submit" class="btn btn-primary btn-save-profile">Simpan Perubahan</button>
-    </form>
+    </div>
   </section>
 </div>
 {% endblock %}
