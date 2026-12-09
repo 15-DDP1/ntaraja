@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Upload Arsip & Soal | {{ ui.brand_name }}{% endblock %}
+{% block title %}{{ ui.t.up_title }} | {{ ui.brand_name }}{% endblock %}
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">
 <style>
@@ -82,10 +82,10 @@
 
 <div class="catalog-header">
   <div>
-    <h1>Upload Arsip &amp; Soal</h1>
-    <p class="muted">Unggah rangkuman, arsip ujian, atau tambahkan soal ke bank soal.</p>
+    <h1>{{ ui.t.up_title }}</h1>
+    <p class="muted">{{ ui.t.up_subtitle }}</p>
   </div>
-  <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">&larr; Kembali ke Katalog</a>
+  <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_back_catalog }}</a>
 </div>
 
 <nav class="tabs">
@@ -102,8 +102,8 @@
     <input type="hidden" name="mode" value="{{ mode }}">
 
     <label class="wide">
-      Judul Arsip / Sumber Soal
-      <input name="judul" required maxlength="200" value="{{ fd.get('judul', '') }}" placeholder="Contoh: Rangkuman UTS DDP 1 2025: Rekursi &amp; List">
+      {{ ui.t.lbl_title }}
+      <input name="judul" required maxlength="200" value="{{ fd.get('judul', '') }}" placeholder="{{ ui.t.ph_title }}">
     </label>
 
     <label>
@@ -128,7 +128,7 @@
     <label>
       {{ ui.t.lbl_course }}
       <select name="matkul" required>
-        <option value="">Pilih mata kuliah</option>
+        <option value="">{{ ui.t.opt_choose_course }}</option>
         {% for sem, courses in courses_by_semester.items() %}
         <optgroup label="Semester {{ sem }}">
           {% for course in courses %}
@@ -140,17 +140,22 @@
     </label>
 
     <label>
-      Bab (opsional)
-      <input name="bab" maxlength="100" value="{{ fd.get('bab', '') }}" placeholder="Contoh: Rekursi, Graph &amp; BST">
+      {{ ui.t.lbl_chapter }}
+      <input name="bab" maxlength="100" value="{{ fd.get('bab', '') }}" placeholder="{{ ui.t.ph_chapter }}">
     </label>
 
     <div class="file-field">
       <label class="file-label">{{ ui.t.lbl_file_source }}</label>
       <div class="file-box">
         <input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg">
-        <span class="file-hint">Batas berkas: {{ config.MAX_CONTENT_LENGTH // (1024 * 1024) }} MB. Validasi dilakukan oleh Flask.</span>
+        <span class="file-hint">
+          {{ 'Max file size:' if ui.lang == 'en' else 'Batas berkas:' }} {{ config.MAX_CONTENT_LENGTH // (1024 * 1024) }} MB.
+          {{ 'Validated by Flask server.' if ui.lang == 'en' else 'Validasi dilakukan oleh Flask.' }}
+        </span>
         {% if mode == 'soal' %}
-        <span class="file-note-warn">Tips: Jika melampirkan file sumber, pilih filenya terakhir tepat sebelum klik Simpan &amp; Unggah.</span>
+        <span class="file-note-warn">
+          {{ 'Tip: If attaching a source file, select the file last right before clicking Save & Upload.' if ui.lang == 'en' else 'Tips: Jika melampirkan file sumber, pilih filenya terakhir tepat sebelum klik Simpan & Unggah.' }}
+        </span>
         {% endif %}
       </div>
     </div>
@@ -158,50 +163,50 @@
     {% if mode == 'arsip' %}
     <label class="check-row wide">
       <input type="checkbox" name="can_be_quiz" {% if fd.get('can_be_quiz') %}checked{% endif %}>
-      Arsip ini dilengkapi kunci jawaban / bisa dijadikan bahan kuis
+      {{ ui.t.chk_can_quiz }}
     </label>
     {% else %}
     <div class="questions-wrapper">
       {% for q in q_list %}
       <div class="question-card">
         <div class="question-card-header">
-          <span class="question-badge">Soal #{{ loop.index }}</span>
+          <span class="question-badge">{{ 'Question' if ui.lang == 'en' else 'Soal' }} #{{ loop.index }}</span>
           {% if q_list|length > 1 %}
           <button type="submit" name="action" value="remove_{{ loop.index0 }}" class="btn-remove-q" formnovalidate>
-            Hapus Soal
+            {{ 'Remove Question' if ui.lang == 'en' else 'Hapus Soal' }}
           </button>
           {% endif %}
         </div>
 
         <label>
-          Jenis soal
+          {{ ui.t.lbl_q_type }}
           <select name="tipe_soal">
-            <option value="PG" {% if q.tipe_soal == 'PG' %}selected{% endif %}>PG (Pilihan Ganda)</option>
-            <option value="Essay" {% if q.tipe_soal == 'Essay' %}selected{% endif %}>Essay (Uraian)</option>
+            <option value="PG" {% if q.tipe_soal == 'PG' %}selected{% endif %}>{{ ui.t.opt_pg }}</option>
+            <option value="Essay" {% if q.tipe_soal == 'Essay' %}selected{% endif %}>{{ ui.t.opt_essay }}</option>
           </select>
         </label>
 
         <label>
-          Kunci jawaban (opsional)
-          <input name="kunci_jawaban" value="{{ q.kunci_jawaban }}" placeholder="Contoh: A (untuk PG) atau jawaban singkat">
+          {{ ui.t.lbl_ans_key }}
+          <input name="kunci_jawaban" value="{{ q.kunci_jawaban }}" placeholder="{{ ui.t.ph_ans_key }}">
         </label>
 
         <label class="wide">
-          Pertanyaan
-          <textarea name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan soal di sini...">{{ q.pertanyaan }}</textarea>
+          {{ ui.t.lbl_question }}
+          <textarea name="pertanyaan" rows="3" required placeholder="{{ ui.t.ph_question }}">{{ q.pertanyaan }}</textarea>
         </label>
 
         <div class="pg-options-box">
-          <p class="pg-options-note">Isi Opsi A&ndash;D di bawah ini jika memilih jenis soal <strong>PG</strong> (kosongkan jika memilih <strong>Essay</strong>):</p>
-          <label>Opsi A<input name="opsi_A" value="{{ q.opsi_A }}"></label>
-          <label>Opsi B<input name="opsi_B" value="{{ q.opsi_B }}"></label>
-          <label>Opsi C<input name="opsi_C" value="{{ q.opsi_C }}"></label>
-          <label>Opsi D<input name="opsi_D" value="{{ q.opsi_D }}"></label>
+          <p class="pg-options-note">{{ ui.t.pg_note }}</p>
+          <label>{{ ui.t.lbl_opt }} A<input name="opsi_A" value="{{ q.opsi_A }}"></label>
+          <label>{{ ui.t.lbl_opt }} B<input name="opsi_B" value="{{ q.opsi_B }}"></label>
+          <label>{{ ui.t.lbl_opt }} C<input name="opsi_C" value="{{ q.opsi_C }}"></label>
+          <label>{{ ui.t.lbl_opt }} D<input name="opsi_D" value="{{ q.opsi_D }}"></label>
         </div>
 
         <label class="wide">
-          Pembahasan (opsional)
-          <textarea name="pembahasan" rows="3" placeholder="Tulis penjelasan atau langkah jawaban...">{{ q.pembahasan }}</textarea>
+          {{ ui.t.lbl_explanation }}
+          <textarea name="pembahasan" rows="3" placeholder="{{ ui.t.ph_explanation }}">{{ q.pembahasan }}</textarea>
         </label>
       </div>
       {% endfor %}
@@ -209,21 +214,24 @@
 
     <div class="add-question-bar">
       <button type="submit" name="action" value="add_question" class="button button-secondary btn-add-q" formnovalidate>
-        + Tambah Soal Lagi
+        {{ '+ Add Another Question' if ui.lang == 'en' else '+ Tambah Soal Lagi' }}
       </button>
-      <span class="muted">Total soal siap diunggah: <strong>{{ q_list|length }}</strong></span>
+      <span class="muted">
+        {{ 'Total questions ready to upload:' if ui.lang == 'en' else 'Total soal siap diunggah:' }}
+        <strong>{{ q_list|length }}</strong>
+      </span>
     </div>
     {% endif %}
 
     <div class="wide actions">
       <button class="button button-primary" type="submit" name="action" value="save">
         {% if mode == 'soal' %}
-          Simpan &amp; Unggah ({{ q_list|length }} Soal)
+          {{ ui.t.btn_save_upload }} ({{ q_list|length }} {{ 'Questions' if ui.lang == 'en' else 'Soal' }})
         {% else %}
-          Simpan &amp; Unggah
+          {{ ui.t.btn_save_upload }}
         {% endif %}
       </button>
-      <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">Batal</a>
+      <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_cancel }}</a>
     </div>
   </form>
 </section>
