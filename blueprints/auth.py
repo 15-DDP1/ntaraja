@@ -2,6 +2,7 @@ import hmac
 import os
 import secrets
 import sqlite3
+import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
@@ -30,6 +31,22 @@ def _profile_exists(user_id):
     return bool(rows)
 
 
+def _get_attempt_db_path():
+    # Vercel bersifat read-only kecuali /tmp
+    if os.getenv("VERCEL"):
+        folder = Path(tempfile.gettempdir()) / "arsipanda_cas"
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / "cas_attempts.sqlite3"
+    try:
+        folder = Path(current_app.instance_path)
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / "cas_attempts.sqlite3"
+    except OSError:
+        folder = Path(tempfile.gettempdir()) / "arsipanda_cas"
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / "cas_attempts.sqlite3"
+
+
 @auth_bp.route("/login")
 def login():
     return render_template("login.html")
@@ -43,9 +60,12 @@ def sso():
     if (target.hostname in {"localhost", "127.0.0.1"}
             and request.host_url.rstrip("/") != f"{target.scheme}://{target.netloc}"):
         return redirect(f"{target.scheme}://{target.netloc}{url_for('auth.sso')}")
+    retried = request.args.get("retry") == "1"
     session.clear()
     session["cas_attempt"] = secrets.token_urlsafe(32)
     session["cas_service"] = service
+    if retried:
+        session["cas_retried"] = True
     server = os.getenv("CAS_SERVER", "https://sso.ui.ac.id/cas2").rstrip("/")
     return redirect(f"{server}/login?" + urlencode({"service": service}))
 
@@ -107,12 +127,13 @@ def _validate_ticket(ticket, service):
                     or attrs.findtext("cas:cn", "", ns).strip())
     return username, fullname or username
 
+
 def _validate_once(attempt, ticket, service):
-    # Shared by Flask workers using the same instance directory.
-    folder = Path(current_app.instance_path)
-    folder.mkdir(parents=True, exist_ok=True)
-    fingerprint = hmac.digest(current_app.secret_key.encode(), ticket.encode(), "sha256").hex()
-    with closing(sqlite3.connect(folder / "cas_attempts.sqlite3", isolation_level=None)) as db:
+    fingerprint = hmac.digest(str(current_app.secret_key).encode(), ticket.encode(), "sha256").hex()
+    db = None
+    try:
+        db_path = _get_attempt_db_path()
+        db = sqlite3.connect(db_path, timeout=5, isolation_level=None)
         db.execute("""CREATE TABLE IF NOT EXISTS attempts (
             attempt TEXT PRIMARY KEY, ticket TEXT NOT NULL, started REAL NOT NULL,
             username TEXT, fullname TEXT, error TEXT
@@ -122,15 +143,28 @@ def _validate_once(attempt, ticket, service):
             "INSERT OR IGNORE INTO attempts (attempt,ticket,started) VALUES (?,?,?)",
             (attempt, fingerprint, time.time()),
         ).rowcount
+    except (OSError, sqlite3.Error) as exc:
+        if db is not None:
+            db.close()
+        current_app.logger.warning("SQLite CAS store gagal (%r), lanjut validasi langsung.", exc)
+        return _validate_ticket(ticket, service)
+
+    with closing(db):
         if claimed:
             try:
                 username, fullname = _validate_ticket(ticket, service)
             except (requests.RequestException, CasFailure) as exc:
                 error = str(exc) if isinstance(exc, CasFailure) else type(exc).__name__
-                db.execute("UPDATE attempts SET error=? WHERE attempt=?", (error, attempt))
+                try:
+                    db.execute("UPDATE attempts SET error=? WHERE attempt=?", (error, attempt))
+                except sqlite3.Error:
+                    pass
                 raise
-            db.execute("UPDATE attempts SET username=?,fullname=? WHERE attempt=?",
-                       (username, fullname, attempt))
+            try:
+                db.execute("UPDATE attempts SET username=?,fullname=? WHERE attempt=?",
+                           (username, fullname, attempt))
+            except sqlite3.Error:
+                pass
             return username, fullname
 
         deadline = time.monotonic() + 15
@@ -151,6 +185,7 @@ def _validate_once(attempt, ticket, service):
 def callback():
     service = session.pop("cas_service", None)
     attempt = session.pop("cas_attempt", None)
+    retried = session.pop("cas_retried", False)
     if not service and session.get("user_id"):
         return redirect(url_for(session.get("cas_destination", "home.index")))
     if not service or not attempt:
@@ -161,13 +196,16 @@ def callback():
         flash("Tiket SSO tidak ditemukan. Silakan masuk kembali.", "error")
         return redirect(url_for("auth.login"))
     # Correlate validation attempts locally without logging a usable ticket.
-    ref = hmac.digest(current_app.secret_key.encode(), ticket.encode(), "sha256").hex()[:16]
+    ref = hmac.digest(str(current_app.secret_key).encode(), ticket.encode(), "sha256").hex()[:16]
     current_app.logger.info("Mulai validasi CAS ref=%s", ref)
     try:
         username, fullname = _validate_once(attempt, ticket, service)
     except (requests.RequestException, CasFailure, sqlite3.Error, OSError) as exc:
         detail = str(exc) if isinstance(exc, CasFailure) else type(exc).__name__
-        current_app.logger.warning("Validasi SSO UI gagal ref=%s: %s", ref, detail)
+        current_app.logger.warning("Validasi SSO UI gagal ref=%s: %s (%r)", ref, detail, exc)
+        # Coba ulang otomatis 1x jika tiket pertama kedaluwarsa karena cold start
+        if isinstance(exc, CasFailure) and "INVALID_TICKET" in detail and not retried:
+            return redirect(url_for("auth.sso", retry=1))
         flash(f"Login SSO UI gagal. {detail}", "error")
         return redirect(url_for("auth.login"))
 
