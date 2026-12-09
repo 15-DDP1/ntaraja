@@ -13,7 +13,7 @@ from blueprints.auth import login_required
 
 prefs_bp = Blueprint("prefs", __name__)
 
-BRAND_NAME = "ArsiPanda"
+BRAND_NAME = "Arsipanda"
 
 PALETTES = {
     "indigo": {"label": "Fasilkom Indigo", "swatch": "#4f46e5", "accent": "#0ea5e9"},
