@@ -129,10 +129,6 @@
     <h1>Halo, {{ session.get('display_name', 'Mahasiswa') }}!</h1>
     <p class="subtitle">Pilih fitur di bawah untuk mengunggah arsip, latihan kuis, atau menelusuri materi.</p>
   </div>
-  <div class="actions">
-    <a href="{{ url_for('materials.upload') }}" class="btn btn-secondary">+ Upload Arsip &amp; Soal</a>
-    <a href="{{ url_for('quiz.setup') }}" class="btn btn-secondary">{{ ui.t.nav_quiz }}</a>
-  </div>
 </section>
 
 <!-- 4 Kartu Statistik -->
