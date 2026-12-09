@@ -1,14 +1,88 @@
 {% extends "base.html" %}
-{% block title %}Upload Arsip & Soal — ArsipKating{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">{% endblock %}
+{% block title %}Upload Arsip & Soal | {{ ui.brand_name }}{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">
+<style>
+  form.form-grid input[type="hidden"] {
+    display: none !important;
+  }
+  .questions-wrapper {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .question-card {
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--surface-subtle, rgba(148, 163, 184, 0.06));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .question-card-header {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+  }
+  .question-badge {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+  }
+  .question-card .wide,
+  .question-card .pg-options-box {
+    grid-column: 1 / -1;
+  }
+  .btn-remove-q {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background: rgba(239, 68, 68, 0.08);
+    color: #dc2626;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-remove-q:hover {
+    background: rgba(239, 68, 68, 0.16);
+  }
+  .add-question-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-add-q {
+    border-style: dashed;
+  }
+  .file-note-warn {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: var(--text-muted, #64748b);
+  }
+  @media (max-width: 720px) {
+    .question-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="catalog-header">
   <div>
-    <h1>Upload Arsip & Soal</h1>
+    <h1>Upload Arsip &amp; Soal</h1>
     <p class="muted">Unggah rangkuman, arsip ujian, atau tambahkan soal ke bank soal.</p>
   </div>
-  <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">← Kembali ke Katalog</a>
+  <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">&larr; Kembali ke Katalog</a>
 </div>
 
 <nav class="tabs">
@@ -26,7 +100,7 @@
 
     <label class="wide">
       Judul Arsip / Sumber Soal
-      <input name="judul" required maxlength="200" placeholder="Contoh: Rangkuman UTS DDP 1 2025: Rekursi & List">
+      <input name="judul" required maxlength="200" value="{{ form_data.get('judul', '') }}" placeholder="Contoh: Rangkuman UTS DDP 1 2025: Rekursi &amp; List">
     </label>
 
     <label>
@@ -45,7 +119,7 @@
       <select name="semester" required>
         <option value="">Pilih semester</option>
         {% for sem in courses_by_semester.keys() %}
-        <option value="{{ sem }}">Semester {{ sem }}</option>
+        <option value="{{ sem }}" {% if selected_semester|string == sem|string %}selected{% endif %}>Semester {{ sem }}</option>
         {% endfor %}
       </select>
     </label>
@@ -53,7 +127,7 @@
     <label>
       Mata kuliah
       <select name="matkul" required>
-        <option value="{{ selected_matkul }}">{{ selected_matkul or 'Pilih mata kuliah' }}</option>
+        <option value="">Pilih mata kuliah</option>
         {% for sem, courses in courses_by_semester.items() %}
         <optgroup label="Semester {{ sem }}">
           {% for course in courses %}
@@ -66,7 +140,7 @@
 
     <label>
       Bab (opsional)
-      <input name="bab" maxlength="100" placeholder="Contoh: Rekursi, Graph & BST">
+      <input name="bab" maxlength="100" value="{{ form_data.get('bab', '') }}" placeholder="Contoh: Rekursi, Graph &amp; BST">
     </label>
 
     <div class="file-field">
@@ -74,60 +148,82 @@
       <div class="file-box">
         <input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg">
         <span class="file-hint">Batas berkas: {{ config.MAX_CONTENT_LENGTH // (1024 * 1024) }} MB. Validasi dilakukan oleh Flask.</span>
+        {% if mode == 'soal' %}
+        <span class="file-note-warn">Tips: Jika ingin melampirkan file sumber, pilih filenya terakhir tepat sebelum klik Simpan &amp; Unggah (file otomatis ter-reset saat klik Tambah Soal).</span>
+        {% endif %}
       </div>
     </div>
 
     {% if mode == 'arsip' %}
     <label class="check-row wide">
-      <input type="checkbox" name="can_be_quiz">
+      <input type="checkbox" name="can_be_quiz" {% if form_data.get('can_be_quiz') %}checked{% endif %}>
       Arsip ini dilengkapi kunci jawaban / bisa dijadikan bahan kuis
     </label>
     {% else %}
-    <label>
-      Jenis soal
-      <select name="tipe_soal">
-        <option value="PG">PG (Pilihan Ganda)</option>
-        <option value="Essay">Essay (Uraian)</option>
-      </select>
-    </label>
+    <div class="questions-wrapper">
+      {% for q in questions_draft %}
+      <div class="question-card">
+        <div class="question-card-header">
+          <span class="question-badge">Soal #{{ loop.index }}</span>
+          {% if questions_draft|length > 1 %}
+          <button type="submit" name="action" value="remove_{{ loop.index0 }}" class="btn-remove-q" formnovalidate>
+            Hapus Soal
+          </button>
+          {% endif %}
+        </div>
 
-    <label>
-      Kunci jawaban (opsional)
-      <input name="kunci_jawaban" placeholder="Contoh: A (untuk PG) atau jawaban singkat">
-    </label>
+        <label>
+          Jenis soal
+          <select name="tipe_soal">
+            <option value="PG" {% if q.tipe_soal == 'PG' %}selected{% endif %}>PG (Pilihan Ganda)</option>
+            <option value="Essay" {% if q.tipe_soal == 'Essay' %}selected{% endif %}>Essay (Uraian)</option>
+          </select>
+        </label>
 
-    <label class="wide">
-      Pertanyaan
-      <textarea name="pertanyaan" rows="3" placeholder="Tulis pertanyaan soal di sini..."></textarea>
-    </label>
+        <label>
+          Kunci jawaban (opsional)
+          <input name="kunci_jawaban" value="{{ q.kunci_jawaban }}" placeholder="Contoh: A (untuk PG) atau jawaban singkat">
+        </label>
 
-    <div class="pg-options-box">
-      <p class="pg-options-note">Isi Opsi A–D di bawah ini jika memilih jenis soal <strong>PG</strong> (kosongkan jika memilih <strong>Essay</strong>):</p>
-      <label>Opsi A<input name="opsi_A"></label>
-      <label>Opsi B<input name="opsi_B"></label>
-      <label>Opsi C<input name="opsi_C"></label>
-      <label>Opsi D<input name="opsi_D"></label>
+        <label class="wide">
+          Pertanyaan
+          <textarea name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan soal di sini...">{{ q.pertanyaan }}</textarea>
+        </label>
+
+        <div class="pg-options-box">
+          <p class="pg-options-note">Isi Opsi A&ndash;D di bawah ini jika memilih jenis soal <strong>PG</strong> (kosongkan jika memilih <strong>Essay</strong>):</p>
+          <label>Opsi A<input name="opsi_A" value="{{ q.opsi_A }}"></label>
+          <label>Opsi B<input name="opsi_B" value="{{ q.opsi_B }}"></label>
+          <label>Opsi C<input name="opsi_C" value="{{ q.opsi_C }}"></label>
+          <label>Opsi D<input name="opsi_D" value="{{ q.opsi_D }}"></label>
+        </div>
+
+        <label class="wide">
+          Pembahasan (opsional)
+          <textarea name="pembahasan" rows="3" placeholder="Tulis penjelasan atau langkah jawaban...">{{ q.pembahasan }}</textarea>
+        </label>
+      </div>
+      {% endfor %}
     </div>
 
-    <label class="wide">
-      Pembahasan (opsional)
-      <textarea name="pembahasan" rows="3" placeholder="Tulis penjelasan atau langkah jawaban..."></textarea>
-    </label>
+    <div class="add-question-bar">
+      <button type="submit" name="action" value="add_question" class="button button-secondary btn-add-q" formnovalidate>
+        + Tambah Soal Lagi
+      </button>
+      <span class="muted">Total soal siap diunggah: <strong>{{ questions_draft|length }}</strong></span>
+    </div>
     {% endif %}
 
     <div class="wide actions">
-      <button class="button button-primary" type="submit">Simpan & Unggah</button>
+      <button class="button button-primary" type="submit" name="action" value="save">
+        {% if mode == 'soal' %}
+          Simpan &amp; Unggah ({{ questions_draft|length }} Soal)
+        {% else %}
+          Simpan &amp; Unggah
+        {% endif %}
+      </button>
       <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">Batal</a>
     </div>
   </form>
 </section>
 {% endblock %}
-form.form-grid input[type="hidden"] {
-  display: none !important;
-  visibility: hidden !important;
-  width: 0 !important;
-  height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-}
