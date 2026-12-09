@@ -185,7 +185,7 @@
           </div>
 
           <div class="header-controls">
-            <div class="palette-dots" title="Developer Color Palette">
+            <div class="palette-dots" title="Color Palette">
               {% for key, pal in ui.palettes.items() %}
                 <a href="{{ url_for('prefs.set_pref', palette=key) }}"
                    class="palette-dot {% if ui.palette == key %}active{% endif %}"
@@ -213,16 +213,14 @@
               </div>
             {% endif %}
           {% endwith %}
-
           {{ self.content() }}
         </main>
 
-        <footer class="site-footer">
-          <div class="site-footer-inner">{{ ui.brand_name }} · Glorified GDrive Kating · DDP1 Fasilkom UI</div>
+        <footer class="app-footer">
+          <p>{{ ui.brand_name }} · {{ 'Academic Archive & Quiz Platform' if ui.lang == 'en' else 'Platform Arsip Kuliah & Kuis' }} · DDP1 Fasilkom UI</p>
         </footer>
       </div>
     </div>
   {% endif %}
-
 </body>
 </html>

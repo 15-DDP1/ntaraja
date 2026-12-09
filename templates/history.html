@@ -7,12 +7,12 @@
   <div class="page-header">
     <div>
       <h1>{{ ui.t.history_title }}</h1>
-      <p class="muted">Riwayat arsip yang Anda unggah serta latihan kuis terbaru.</p>
+      <p class="muted">{{ ui.t.hist_subtitle }}</p>
     </div>
     <a href="{{ url_for('materials.upload') }}" class="btn btn-primary btn-sm">+ {{ ui.t.nav_upload }}</a>
   </div>
 
-  <h2>Arsip yang Pernah Diunggah</h2>
+  <h2>{{ ui.t.hist_uploads_title }}</h2>
   {% if uploads %}
     <div class="form-stack top-gap">
       {% for item in uploads %}
@@ -23,19 +23,19 @@
           </div>
           {% if item.file_url %}
             <a href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-              Buka File
+              {{ ui.t.hist_open_file }}
             </a>
           {% endif %}
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <p class="muted top-gap">Belum ada riwayat unggahan yang ditemukan untuk akun ini.</p>
+    <p class="muted top-gap">{{ ui.t.hist_no_uploads }}</p>
   {% endif %}
 </section>
 
 <section class="card">
-  <h2>Riwayat Quiz Terakhir</h2>
+  <h2>{{ ui.t.hist_quiz_title }}</h2>
   {% if quiz_history %}
     <div class="form-stack top-gap">
       {% for qh in quiz_history %}
@@ -46,7 +46,7 @@
       {% endfor %}
     </div>
   {% else %}
-    <p class="muted top-gap">Belum ada riwayat kuis pada sesi ini.</p>
+    <p class="muted top-gap">{{ ui.t.hist_no_quiz }}</p>
     <div class="top-gap">
       <a href="{{ url_for('quiz.setup') }}" class="btn btn-primary btn-sm">{{ ui.t.nav_quiz }}</a>
     </div>
