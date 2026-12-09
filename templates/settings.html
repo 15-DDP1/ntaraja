@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}{{ ui.t.nav_settings }} | {{ ui.brand_name }}{% endblock %}
+{% block title %}{{ ui.t.nav_settings }} | ArsiPanda{% endblock %}
 {% block page_title %}{{ ui.t.nav_settings }}{% endblock %}
 
 {% block content %}
 <section class="card">
-  <span class="hero-eyebrow">Developer Customization</span>
+  <span class="hero-eyebrow">Customization</span>
   <h1>{{ ui.t.settings_title }}</h1>
   <p class="subtitle">{{ ui.t.settings_desc }}</p>
 
-  <h2>Pilih Developer Color Palette</h2>
+  <h2>Pilih Color Palette</h2>
   <p class="muted">Klik salah satu palet untuk mengganti warna utama seluruh halaman secara langsung.</p>
   <div class="swatch-grid">
     {% for key, pal in ui.palettes.items() %}
@@ -22,7 +22,7 @@
 </section>
 
 <section class="card">
-  <h2>Preferensi Tampilan &amp; Identitas Sementara</h2>
+  <h2>Preferensi Tampilan</h2>
   <p class="subtitle">Pengaturan disimpan di cookie browser oleh server Flask (tanpa JavaScript).</p>
 
   <form method="post" action="{{ url_for('prefs.set_pref') }}" class="form-grid">
@@ -45,10 +45,6 @@
         <option value="rounded" {% if ui.radius == 'rounded' %}selected{% endif %}>Rounded (Modern)</option>
         <option value="sharp" {% if ui.radius == 'sharp' %}selected{% endif %}>Sharp (Minimalis)</option>
       </select>
-    </label>
-
-    <label>Nama Web Sementara (Uji Branding)
-      <input name="brand_name" value="{{ ui.brand_name }}" maxlength="28">
     </label>
 
     <div class="wide actions">
