@@ -13,6 +13,8 @@ from blueprints.auth import login_required
 
 prefs_bp = Blueprint("prefs", __name__)
 
+BRAND_NAME = "ArsiPanda"
+
 PALETTES = {
     "indigo": {"label": "Fasilkom Indigo", "swatch": "#4f46e5", "accent": "#0ea5e9"},
     "ui-gold": {"label": "UI Navy & Gold", "swatch": "#1e3a8a", "accent": "#d97706"},
@@ -45,10 +47,10 @@ TEXTS = {
             "Gunakan akun SSO UI Anda. Pengguna yang baru pertama kali masuk akan "
             "diminta melengkapi jurusan dan angkatan."
         ),
-        "settings_title": "Pengaturan & Kustomisasi Developer",
+        "settings_title": "Pengaturan & Kustomisasi",
         "settings_desc": (
-            "Ubah palet warna, mode gelap/terang, bahasa antarmuka, gaya sudut UI, "
-            "dan nama web sementara tanpa menyentuh kode CSS."
+            "Ubah palet warna, mode gelap/terang, bahasa antarmuka, dan gaya sudut UI "
+            "sesuai preferensi Anda."
         ),
         "profile_title": "Profil Mahasiswa",
         "history_title": "Riwayat Aktivitas",
@@ -76,10 +78,10 @@ TEXTS = {
             "Use your SSO UI account. First-time users will be asked to complete "
             "their major and batch year."
         ),
-        "settings_title": "Settings & Developer Customization",
+        "settings_title": "Settings & Customization",
         "settings_desc": (
-            "Switch color palettes, light/dark mode, language, corner radius, "
-            "and test temporary brand names without editing CSS."
+            "Switch color palettes, light/dark mode, language, and corner radius "
+            "to match your preferences."
         ),
         "profile_title": "Student Profile",
         "history_title": "Activity History",
@@ -107,15 +109,13 @@ def inject_ui_preferences():
     if radius not in ("rounded", "sharp"):
         radius = "rounded"
 
-    brand_name = request.cookies.get("ui_brand_name", "ArsipKating").strip() or "ArsipKating"
-
     return {
         "ui": {
             "palette": palette,
             "theme": theme,
             "lang": lang,
             "radius": radius,
-            "brand_name": brand_name,
+            "brand_name": BRAND_NAME,
             "palettes": PALETTES,
             "t": TEXTS[lang],
         }
@@ -136,9 +136,6 @@ def set_pref():
         resp.set_cookie("ui_lang", data["lang"], max_age=COOKIE_MAX_AGE, samesite="Lax")
     if data.get("radius") in ("rounded", "sharp"):
         resp.set_cookie("ui_radius", data["radius"], max_age=COOKIE_MAX_AGE, samesite="Lax")
-    if "brand_name" in data:
-        clean_brand = data.get("brand_name", "").strip()[:28] or "ArsipKating"
-        resp.set_cookie("ui_brand_name", clean_brand, max_age=COOKIE_MAX_AGE, samesite="Lax")
 
     if request.method == "POST":
         flash("Pengaturan tampilan berhasil diperbarui.", "success")
