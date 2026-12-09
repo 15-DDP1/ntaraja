@@ -16,6 +16,61 @@ def _allowed(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+def _empty_question():
+    return {
+        "tipe_soal": "PG",
+        "kunci_jawaban": "",
+        "pertanyaan": "",
+        "opsi_A": "",
+        "opsi_B": "",
+        "opsi_C": "",
+        "opsi_D": "",
+        "pembahasan": "",
+    }
+
+
+def _extract_questions_from_form(form):
+    tipe_list = form.getlist("tipe_soal")
+    kunci_list = form.getlist("kunci_jawaban")
+    tanya_list = form.getlist("pertanyaan")
+    opsi_a_list = form.getlist("opsi_A")
+    opsi_b_list = form.getlist("opsi_B")
+    opsi_c_list = form.getlist("opsi_C")
+    opsi_d_list = form.getlist("opsi_D")
+    bahas_list = form.getlist("pembahasan")
+
+    count = max(len(tanya_list), len(tipe_list), 1)
+    drafts = []
+    for i in range(count):
+        tipe = tipe_list[i] if i < len(tipe_list) and tipe_list[i] in QUESTION_TYPES else "PG"
+        drafts.append({
+            "tipe_soal": tipe,
+            "kunci_jawaban": kunci_list[i] if i < len(kunci_list) else "",
+            "pertanyaan": tanya_list[i] if i < len(tanya_list) else "",
+            "opsi_A": opsi_a_list[i] if i < len(opsi_a_list) else "",
+            "opsi_B": opsi_b_list[i] if i < len(opsi_b_list) else "",
+            "opsi_C": opsi_c_list[i] if i < len(opsi_c_list) else "",
+            "opsi_D": opsi_d_list[i] if i < len(opsi_d_list) else "",
+            "pembahasan": bahas_list[i] if i < len(bahas_list) else "",
+        })
+    return drafts
+
+
+def _render_upload(mode, selected_matkul, selected_jenis, selected_semester, form_data, questions_draft):
+    return render_template(
+        "upload.html",
+        categories=CATEGORIES,
+        question_types=QUESTION_TYPES,
+        courses_by_semester=COURSES_BY_SEMESTER,
+        selected_matkul=selected_matkul,
+        selected_jenis=selected_jenis,
+        selected_semester=selected_semester,
+        mode=mode,
+        form_data=form_data,
+        questions_draft=questions_draft,
+    )
+
+
 def _store_file(file_obj, matkul):
     if not file_obj or not file_obj.filename:
         return None
@@ -52,48 +107,102 @@ def _extract_year(item):
 @login_required
 def upload():
     if request.method == "GET":
-        return render_template(
-            "upload.html",
-            categories=CATEGORIES,
-            question_types=QUESTION_TYPES,
-            courses_by_semester=COURSES_BY_SEMESTER,
-            selected_matkul=request.args.get("matkul", ""),
-            selected_jenis=request.args.get("jenis", "Materi"),
-            mode=request.args.get("mode", "arsip"),
+        selected_matkul = request.args.get("matkul", "")
+        selected_jenis = request.args.get("jenis", "Materi")
+        selected_semester = get_semester_by_matkul(selected_matkul) if selected_matkul else ""
+        mode = request.args.get("mode", "arsip")
+        return _render_upload(
+            mode=mode,
+            selected_matkul=selected_matkul,
+            selected_jenis=selected_jenis,
+            selected_semester=selected_semester or "",
             form_data={},
+            questions_draft=[_empty_question()],
         )
 
     mode = request.form.get("mode", "arsip")
+    action = request.form.get("action", "save")
     title = request.form.get("judul", "").strip()
     matkul = request.form.get("matkul", "").strip()
-    bab = request.form.get("bab", "").strip() or None
+    bab_raw = request.form.get("bab", "").strip()
+    bab = bab_raw or None
     semester_raw = request.form.get("semester", "").strip()
     jenis = request.form.get("jenis", "Materi")
     file_obj = request.files.get("file")
 
+    form_data = {
+        "judul": title,
+        "bab": bab_raw,
+        "can_be_quiz": request.form.get("can_be_quiz") == "on",
+    }
+    questions_draft = _extract_questions_from_form(request.form) if mode == "soal" else [_empty_question()]
+
+    # Tambah slot soal baru tanpa menyimpan ke database
+    if mode == "soal" and action == "add_question":
+        questions_draft.append(_empty_question())
+        return _render_upload(mode, matkul, jenis, semester_raw, form_data, questions_draft)
+
+    # Hapus slot soal tertentu tanpa menyimpan ke database
+    if mode == "soal" and action.startswith("remove_"):
+        idx_str = action.removeprefix("remove_")
+        if idx_str.isdigit() and len(questions_draft) > 1:
+            idx = int(idx_str)
+            if 0 <= idx < len(questions_draft):
+                questions_draft.pop(idx)
+        return _render_upload(mode, matkul, jenis, semester_raw, form_data, questions_draft)
+
+    # Validasi saat tombol Simpan & Unggah diklik
     if jenis not in CATEGORIES or not matkul or not title:
         flash("Judul, mata kuliah, dan kategori harus diisi.", "error")
-        return redirect(url_for("materials.upload"))
+        return _render_upload(mode, matkul, jenis, semester_raw, form_data, questions_draft)
+
     if not semester_raw.isdigit():
         semester = get_semester_by_matkul(matkul)
     else:
         semester = int(semester_raw)
+
     if semester not in COURSES_BY_SEMESTER or matkul not in COURSES_BY_SEMESTER.get(semester, []):
         flash("Mata kuliah tidak sesuai dengan semester yang dipilih.", "error")
-        return redirect(url_for("materials.upload"))
+        return _render_upload(mode, matkul, jenis, semester_raw, form_data, questions_draft)
+
     if mode == "arsip" and (not file_obj or not file_obj.filename):
         flash("Pilih file arsip yang akan diunggah.", "error")
-        return redirect(url_for("materials.upload"))
-    if mode == "soal" and request.form.get("pertanyaan", "").strip() == "":
-        flash("Pertanyaan harus diisi.", "error")
-        return redirect(url_for("materials.upload", mode="soal"))
+        return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
+
+    valid_questions = []
+    if mode == "soal":
+        for q in questions_draft:
+            pertanyaan = q["pertanyaan"].strip()
+            if not pertanyaan:
+                continue
+            tipe_soal = q["tipe_soal"]
+            if tipe_soal not in QUESTION_TYPES:
+                flash("Jenis soal tidak dikenal.", "error")
+                return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
+            opsi = {
+                letter: q[f"opsi_{letter}"].strip()
+                for letter in ["A", "B", "C", "D"]
+            }
+            valid_questions.append({
+                "matkul": matkul,
+                "bab": bab,
+                "tipe_soal": tipe_soal,
+                "pertanyaan": pertanyaan,
+                "opsi_pg": opsi if tipe_soal == "PG" else None,
+                "kunci_jawaban": q["kunci_jawaban"].strip() or None,
+                "pembahasan": q["pembahasan"].strip() or None,
+            })
+
+        if not valid_questions:
+            flash("Minimal satu pertanyaan harus diisi.", "error")
+            return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
 
     try:
         client = get_supabase_client()
         stored = _store_file(file_obj, matkul) if file_obj and file_obj.filename else None
         file_path, file_url = stored if stored else (None, None)
         material_id = None
-        can_be_quiz = request.form.get("can_be_quiz") == "on" or mode == "soal"
+        can_be_quiz = form_data["can_be_quiz"] or mode == "soal"
 
         if stored or mode == "arsip":
             material = client.table("materials").insert({
@@ -110,32 +219,21 @@ def upload():
             material_id = material[0]["id"] if material else None
 
         if mode == "soal":
-            tipe_soal = request.form.get("tipe_soal", "PG")
-            if tipe_soal not in QUESTION_TYPES:
-                raise ValueError("Jenis soal tidak dikenal.")
-            opsi = {
-                letter: request.form.get(f"opsi_{letter}", "").strip()
-                for letter in ["A", "B", "C", "D"]
-            }
-            client.table("questions").insert({
-                "material_id": material_id,
-                "matkul": matkul,
-                "bab": bab,
-                "tipe_soal": tipe_soal,
-                "pertanyaan": request.form.get("pertanyaan", "").strip(),
-                "opsi_pg": opsi if tipe_soal == "PG" else None,
-                "kunci_jawaban": request.form.get("kunci_jawaban", "").strip() or None,
-                "pembahasan": request.form.get("pembahasan", "").strip() or None,
-            }).execute()
+            for row in valid_questions:
+                row["material_id"] = material_id
+            client.table("questions").insert(valid_questions).execute()
+            flash(f"{len(valid_questions)} soal berhasil diunggah.", "success")
+        else:
+            flash("Data berhasil diunggah.", "success")
 
-        flash("Data berhasil diunggah.", "success")
         return redirect(url_for("materials.list_materials"))
     except ValueError as exc:
         flash(str(exc), "error")
     except Exception:
         current_app.logger.exception("Upload failed")
         flash("Upload gagal. Periksa koneksi Storage dan tabel Supabase.", "error")
-    return redirect(url_for("materials.upload", matkul=matkul, mode=mode, jenis=jenis))
+
+    return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
 
 
 @materials_bp.route("/materi")
