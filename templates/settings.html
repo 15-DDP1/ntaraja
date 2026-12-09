@@ -4,12 +4,16 @@
 
 {% block content %}
 <section class="card">
-  <span class="hero-eyebrow">Customization</span>
-  <h1>{{ ui.t.settings_title }}</h1>
-  <p class="subtitle">{{ ui.t.settings_desc }}</p>
+  <span class="hero-eyebrow">{{ 'Personalization' if ui.lang == 'en' else 'Personalisasi' }}</span>
+  <h1>{{ 'Appearance & Language Settings' if ui.lang == 'en' else 'Pengaturan Tampilan & Bahasa' }}</h1>
+  <p class="subtitle">
+    {{ 'Customize color themes, dark/light mode, interface language, and corner styles to match your comfort.' if ui.lang == 'en' else 'Sesuaikan tema warna, mode gelap/terang, bahasa antarmuka, dan gaya sudut tampilan sesuai kenyamanan Anda.' }}
+  </p>
 
-  <h2>Pilih Color Palette</h2>
-  <p class="muted">Klik salah satu palet untuk mengganti warna utama seluruh halaman secara langsung.</p>
+  <h2>{{ 'Choose Color Theme' if ui.lang == 'en' else 'Pilih Tema Warna' }}</h2>
+  <p class="muted">
+    {{ 'Click a palette below to change the primary accent color across all pages.' if ui.lang == 'en' else 'Klik salah satu palet di bawah untuk mengganti warna utama seluruh halaman secara langsung.' }}
+  </p>
   <div class="swatch-grid">
     {% for key, pal in ui.palettes.items() %}
       <a href="{{ url_for('prefs.set_pref', palette=key) }}"
@@ -22,33 +26,35 @@
 </section>
 
 <section class="card">
-  <h2>Preferensi Tampilan</h2>
-  <p class="subtitle">Pengaturan disimpan di cookie browser oleh server Flask (tanpa JavaScript).</p>
+  <h2>{{ 'Display Preferences' if ui.lang == 'en' else 'Preferensi Tampilan' }}</h2>
+  <p class="subtitle">
+    {{ 'Your display preferences are saved automatically in your browser.' if ui.lang == 'en' else 'Preferensi tampilan Anda tersimpan otomatis di browser.' }}
+  </p>
 
   <form method="post" action="{{ url_for('prefs.set_pref') }}" class="form-grid">
-    <label>Mode Tampilan
+    <label>{{ 'Display Mode' if ui.lang == 'en' else 'Mode Tampilan' }}
       <select name="theme">
         <option value="light" {% if ui.theme == 'light' %}selected{% endif %}>Light Mode</option>
         <option value="dark" {% if ui.theme == 'dark' %}selected{% endif %}>Dark Mode</option>
       </select>
     </label>
 
-    <label>Bahasa / Language
+    <label>{{ 'Language' if ui.lang == 'en' else 'Bahasa' }}
       <select name="lang">
         <option value="id" {% if ui.lang == 'id' %}selected{% endif %}>Bahasa Indonesia (ID)</option>
         <option value="en" {% if ui.lang == 'en' %}selected{% endif %}>English (EN)</option>
       </select>
     </label>
 
-    <label>Gaya Sudut UI
+    <label>{{ 'Corner Style' if ui.lang == 'en' else 'Gaya Sudut Tampilan' }}
       <select name="radius">
         <option value="rounded" {% if ui.radius == 'rounded' %}selected{% endif %}>Rounded (Modern)</option>
-        <option value="sharp" {% if ui.radius == 'sharp' %}selected{% endif %}>Sharp (Minimalis)</option>
+        <option value="sharp" {% if ui.radius == 'sharp' %}selected{% endif %}>{{ 'Sharp (Minimalist)' if ui.lang == 'en' else 'Sharp (Minimalis)' }}</option>
       </select>
     </label>
 
     <div class="wide actions">
-      <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+      <button type="submit" class="btn btn-primary">{{ 'Save Settings' if ui.lang == 'en' else 'Simpan Pengaturan' }}</button>
     </div>
   </form>
 </section>

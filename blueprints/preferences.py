@@ -21,6 +21,49 @@ PALETTES = {
     "mono": {"label": "Minimal Slate", "swatch": "#18181b", "accent": "#52525b"},
 }
 
+ACADEMIC_TRANSLATIONS = {
+    "id": {
+        "Reguler": "Reguler",
+        "Regular": "Reguler",
+        "Kelas Internasional (KKI)": "Kelas Internasional (KKI)",
+        "International Class (KKI)": "Kelas Internasional (KKI)",
+        "Paralel": "Paralel",
+        "Parallel": "Paralel",
+        "Magister": "Magister",
+        "Master": "Magister",
+        "Doktor": "Doktor",
+        "Doctoral": "Doktor",
+        "Ilmu Komputer": "Ilmu Komputer",
+        "Computer Science": "Ilmu Komputer",
+        "Sistem Informasi": "Sistem Informasi",
+        "Information Systems": "Sistem Informasi",
+        "Teknologi Informasi": "Teknologi Informasi",
+        "Information Technology": "Teknologi Informasi",
+        "Ilmu Komputasi": "Ilmu Komputasi",
+        "Computational Science": "Ilmu Komputasi",
+    },
+    "en": {
+        "Reguler": "Regular",
+        "Regular": "Regular",
+        "Kelas Internasional (KKI)": "International Class (KKI)",
+        "International Class (KKI)": "International Class (KKI)",
+        "Paralel": "Parallel",
+        "Parallel": "Parallel",
+        "Magister": "Master",
+        "Master": "Master",
+        "Doktor": "Doctoral",
+        "Doctoral": "Doctoral",
+        "Ilmu Komputer": "Computer Science",
+        "Computer Science": "Computer Science",
+        "Sistem Informasi": "Information Systems",
+        "Information Systems": "Information Systems",
+        "Teknologi Informasi": "Information Technology",
+        "Information Technology": "Information Technology",
+        "Ilmu Komputasi": "Computational Science",
+        "Computational Science": "Computational Science",
+    },
+}
+
 TEXTS = {
     "id": {
         "nav_main": "Menu Utama",
@@ -52,7 +95,6 @@ TEXTS = {
         ),
         "profile_title": "Profil Mahasiswa",
         "history_title": "Riwayat Aktivitas",
-        # Home
         "home_hello": "Halo",
         "home_subtitle": "Pilih fitur di bawah untuk mengunggah arsip, latihan kuis, atau menelusuri materi.",
         "home_cta_upload": "+ Upload Arsip & Soal",
@@ -73,7 +115,6 @@ TEXTS = {
         "recent_title": "Aktivitas Terbaru",
         "recent_all": "Lihat Semua History",
         "recent_empty": "Belum ada aktivitas terbaru. Mulai unggah arsip atau kerjakan latihan kuis!",
-        # Materials
         "mat_title": "Katalog Arsip & Materi",
         "mat_subtitle": "Cari rangkuman, soal quiz, UTS, dan UAS berdasarkan mata kuliah, tahun, atau semester.",
         "mat_search_ph": "Cari judul atau bab...",
@@ -95,7 +136,6 @@ TEXTS = {
         "empty_mat_title": "Belum ada arsip yang sesuai",
         "empty_mat_desc": "Coba ubah filter pencarianmu atau unggah arsip baru untuk mata kuliah ini.",
         "btn_upload_archive": "Upload Arsip",
-        # Upload
         "up_title": "Upload Arsip & Soal",
         "up_subtitle": "Unggah rangkuman, arsip ujian, atau tambahkan soal ke bank soal.",
         "btn_back_catalog": "← Kembali ke Katalog",
@@ -126,7 +166,6 @@ TEXTS = {
         "ph_explanation": "Tulis penjelasan atau langkah jawaban...",
         "btn_save_upload": "Simpan & Unggah",
         "btn_cancel": "Batal",
-        # Quiz Setup
         "qz_title": "Kustomisasi Quiz",
         "qz_subtitle": "Kosongkan / biarkan \"Semua\" untuk menyertakan seluruh pilihan.",
         "qz_status_all": "Semua (Ada & Belum Ada)",
@@ -140,7 +179,6 @@ TEXTS = {
         "qz_found": "soal ditemukan",
         "qz_check_btn": "Cek Soal Cocok",
         "qz_start_btn": "Mulai Quiz",
-        # Profile
         "prof_card_title": "Profil",
         "prof_fullname": "Nama Lengkap",
         "prof_program": "Program",
@@ -149,6 +187,12 @@ TEXTS = {
         "prof_uploads": "Uploads",
         "prof_quizzes": "Quizzes",
         "prof_avg": "Avg Score",
+        "hist_subtitle": "Riwayat arsip yang Anda unggah serta latihan kuis terbaru.",
+        "hist_uploads_title": "Arsip yang Pernah Diunggah",
+        "hist_open_file": "Buka File",
+        "hist_no_uploads": "Belum ada riwayat unggahan yang ditemukan untuk akun ini.",
+        "hist_quiz_title": "Riwayat Quiz Terakhir",
+        "hist_no_quiz": "Belum ada riwayat kuis pada sesi ini.",
     },
     "en": {
         "nav_main": "Main Menu",
@@ -180,7 +224,6 @@ TEXTS = {
         ),
         "profile_title": "Student Profile",
         "history_title": "Activity History",
-        # Home
         "home_hello": "Hello",
         "home_subtitle": "Choose a feature below to upload archives, practice quizzes, or browse study materials.",
         "home_cta_upload": "+ Upload Archive & Quiz",
@@ -201,7 +244,6 @@ TEXTS = {
         "recent_title": "Recent Activity",
         "recent_all": "View All History",
         "recent_empty": "No recent activity yet. Start uploading archives or practicing quizzes!",
-        # Materials
         "mat_title": "Archive & Material Catalog",
         "mat_subtitle": "Search summaries, quiz questions, midterms, and finals by course, year, or semester.",
         "mat_search_ph": "Search title or chapter...",
@@ -223,7 +265,6 @@ TEXTS = {
         "empty_mat_title": "No matching archives found",
         "empty_mat_desc": "Try adjusting your search filters or upload a new archive for this course.",
         "btn_upload_archive": "Upload Archive",
-        # Upload
         "up_title": "Upload Archive & Questions",
         "up_subtitle": "Upload study summaries, exam archives, or add questions to the question bank.",
         "btn_back_catalog": "← Back to Catalog",
@@ -254,7 +295,6 @@ TEXTS = {
         "ph_explanation": "Write the solution steps or explanation...",
         "btn_save_upload": "Save & Upload",
         "btn_cancel": "Cancel",
-        # Quiz Setup
         "qz_title": "Quiz Customization",
         "qz_subtitle": "Leave as \"All\" to include every available option.",
         "qz_status_all": "All (With & Without Key)",
@@ -268,7 +308,6 @@ TEXTS = {
         "qz_found": "questions found",
         "qz_check_btn": "Check Matching",
         "qz_start_btn": "Start Quiz",
-        # Profile
         "prof_card_title": "Profile",
         "prof_fullname": "Full Name",
         "prof_program": "Program",
@@ -277,6 +316,12 @@ TEXTS = {
         "prof_uploads": "Uploads",
         "prof_quizzes": "Quizzes",
         "prof_avg": "Avg Score",
+        "hist_subtitle": "History of archives you have uploaded and your recent quiz sessions.",
+        "hist_uploads_title": "Uploaded Archives",
+        "hist_open_file": "Open File",
+        "hist_no_uploads": "No upload history found for this account yet.",
+        "hist_quiz_title": "Recent Quiz History",
+        "hist_no_quiz": "No quiz history in this session yet.",
     },
 }
 
@@ -301,7 +346,9 @@ def inject_ui_preferences():
     if radius not in ("rounded", "sharp"):
         radius = "rounded"
 
-    brand_name = request.cookies.get("ui_brand_name", "ArsipKating").strip() or "ArsipKating"
+    brand_name = request.cookies.get("ui_brand_name", "ArsipAnda").strip() or "ArsipAnda"
+    if brand_name == "ArsipKating":
+        brand_name = "ArsipAnda"
 
     return {
         "ui": {
@@ -312,6 +359,7 @@ def inject_ui_preferences():
             "brand_name": brand_name,
             "palettes": PALETTES,
             "t": TEXTS[lang],
+            "acad": ACADEMIC_TRANSLATIONS[lang],
         }
     }
 
@@ -331,7 +379,7 @@ def set_pref():
     if data.get("radius") in ("rounded", "sharp"):
         resp.set_cookie("ui_radius", data["radius"], max_age=COOKIE_MAX_AGE, samesite="Lax")
     if "brand_name" in data:
-        clean_brand = data.get("brand_name", "").strip()[:28] or "ArsipKating"
+        clean_brand = data.get("brand_name", "").strip()[:28] or "ArsipAnda"
         resp.set_cookie("ui_brand_name", clean_brand, max_age=COOKIE_MAX_AGE, samesite="Lax")
 
     if request.method == "POST":
@@ -386,18 +434,22 @@ def profile():
     scored_quizzes = [q.get("score") for q in quiz_history if isinstance(q.get("score"), (int, float))]
     avg_score = round(sum(scored_quizzes) / len(scored_quizzes)) if scored_quizzes else 0
 
+    lang = request.cookies.get("ui_lang", "id")
+    if lang not in ("id", "en"):
+        lang = "id"
+    acad_map = ACADEMIC_TRANSLATIONS[lang]
+
+    raw_program = (user_profile.get("program") if user_profile else None) or session.get("program") or "Reguler"
+    raw_jurusan = (user_profile.get("jurusan") if user_profile else None) or session.get("jurusan") or "Ilmu Komputer"
+
     profile_data = {
         "nama": (user_profile.get("nama") if user_profile else None)
         or session.get("display_name")
         or session.get("username")
         or "Mahasiswa",
         "username": session.get("username") or user_id,
-        "program": (user_profile.get("program") if user_profile else None)
-        or session.get("program")
-        or "Reguler",
-        "jurusan": (user_profile.get("jurusan") if user_profile else None)
-        or session.get("jurusan")
-        or "Ilmu Komputer",
+        "program": acad_map.get(raw_program, raw_program),
+        "jurusan": acad_map.get(raw_jurusan, raw_jurusan),
         "angkatan": str(
             (user_profile.get("angkatan") if user_profile else None)
             or session.get("angkatan")
