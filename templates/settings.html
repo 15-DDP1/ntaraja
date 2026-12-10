@@ -18,7 +18,7 @@
     {% for key, pal in ui.palettes.items() %}
       <a href="{{ url_for('prefs.set_pref', palette=key) }}"
          class="swatch-card {% if ui.palette == key %}active{% endif %}">
-        <span class="swatch-preview" style="background: linear-gradient(135deg, {{ pal.swatch }}, {{ pal.accent }});"></span>
+        <span class="swatch-preview" style="background: {{ pal.swatch }};"></span>
         <span>{{ pal.label }}</span>
       </a>
     {% endfor %}

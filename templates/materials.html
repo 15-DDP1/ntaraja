@@ -2,7 +2,9 @@
 {% block title %}{{ ui.t.nav_materials }} — {{ ui.brand_name }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">{% endblock %}
 
+{% from 'course_picker.html' import courses, rules %}
 {% block content %}
+{{ rules(courses_by_semester) }}
 <div class="catalog-header">
   <div>
     <h1>{{ ui.t.mat_title }}</h1>
@@ -15,16 +17,7 @@
   <div class="filter-row-top">
     <input type="text" name="q" value="{{ filters.q }}" placeholder="{{ ui.t.mat_search_ph }}">
 
-    <select name="matkul">
-      <option value="">{{ ui.t.all_courses }}</option>
-      {% for sem, courses in courses_by_semester.items() %}
-      <optgroup label="Semester {{ sem }}">
-        {% for course in courses %}
-        <option value="{{ course }}" {% if filters.matkul == course %}selected{% endif %}>{{ course }}</option>
-        {% endfor %}
-      </optgroup>
-      {% endfor %}
-    </select>
+    {{ courses(courses_by_semester, filters.matkul, ui.t.all_courses, ui.t.lbl_course) }}
 
     <select name="kategori">
       <option value="">{{ ui.t.all_categories }}</option>

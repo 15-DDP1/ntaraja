@@ -1,0 +1,26 @@
+{% macro courses(groups, selected, placeholder, label) %}
+<select name="matkul" class="course-all" aria-label="{{ label }}">
+  <option value="">{{ placeholder }}</option>
+  {% for sem, names in groups.items() %}
+    <optgroup label="Semester {{ sem }}">
+    {% for name in names %}<option {% if name == selected %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </optgroup>
+  {% endfor %}
+</select>
+{% for sem, names in groups.items() %}
+<select name="matkul_{{ sem }}" class="course-sem course-sem-{{ sem }}" aria-label="{{ label }}">
+  <option value="">{{ placeholder }}</option>
+  {% for name in names %}<option {% if name == selected %}selected{% endif %}>{{ name }}</option>{% endfor %}
+</select>
+{% endfor %}
+{% endmacro %}
+
+{% macro rules(groups) %}
+<style>
+form .course-sem { display:none; }
+{% for sem in groups %}
+form:has(select[name="semester"] option[value="{{ sem }}"]:checked) .course-all { display:none; }
+form:has(select[name="semester"] option[value="{{ sem }}"]:checked) .course-sem-{{ sem }} { display:block; }
+{% endfor %}
+</style>
+{% endmacro %}

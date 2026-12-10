@@ -1,3 +1,4 @@
+from blueprints.course_choice import selected_course
 import re
 import uuid
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
@@ -31,11 +32,14 @@ def _empty_question():
 
 def _extract_questions_from_form(form):
     tipe_list = form.getlist("tipe_soal")
+    pg_keys = form.getlist("pg_key")
+    essay_keys = form.getlist("essay_key")
     kunci_list = form.getlist("kunci_jawaban")
     tanya_list = form.getlist("pertanyaan")
     opsi_a_list = form.getlist("opsi_A")
     opsi_b_list = form.getlist("opsi_B")
     opsi_c_list = form.getlist("opsi_C")
+    opsi_e_list = form.getlist("opsi_E")
     opsi_d_list = form.getlist("opsi_D")
     bahas_list = form.getlist("pembahasan")
 
@@ -43,16 +47,21 @@ def _extract_questions_from_form(form):
     drafts = []
     for i in range(count):
         tipe = tipe_list[i] if i < len(tipe_list) and tipe_list[i] in QUESTION_TYPES else "PG"
+        keys = (pg_keys if tipe == "PG" else essay_keys) if pg_keys or essay_keys else kunci_list
         drafts.append({
             "tipe_soal": tipe,
-            "kunci_jawaban": kunci_list[i] if i < len(kunci_list) else "",
+            "kunci_jawaban": keys[i] if i < len(keys) else "",
             "pertanyaan": tanya_list[i] if i < len(tanya_list) else "",
             "opsi_A": opsi_a_list[i] if i < len(opsi_a_list) else "",
             "opsi_B": opsi_b_list[i] if i < len(opsi_b_list) else "",
             "opsi_C": opsi_c_list[i] if i < len(opsi_c_list) else "",
+            "opsi_E": opsi_e_list[i] if i < len(opsi_e_list) else "",
             "opsi_D": opsi_d_list[i] if i < len(opsi_d_list) else "",
             "pembahasan": bahas_list[i] if i < len(bahas_list) else "",
         })
+    if form.get("slot_editor"):
+        selected = set(form.getlist("active_slot"))
+        return [draft for index, draft in enumerate(drafts) if str(index) in selected]
     return drafts
 
 
@@ -123,7 +132,7 @@ def upload():
     mode = request.form.get("mode", "arsip")
     action = request.form.get("action", "save")
     title = request.form.get("judul", "").strip()
-    matkul = request.form.get("matkul", "").strip()
+    matkul = selected_course(request.form)
     bab_raw = request.form.get("bab", "").strip()
     bab = bab_raw or None
     semester_raw = request.form.get("semester", "").strip()
@@ -172,24 +181,29 @@ def upload():
     valid_questions = []
     if mode == "soal":
         for q in questions_draft:
-            pertanyaan = q["pertanyaan"].strip()
-            if not pertanyaan:
-                continue
+            pertanyaan = q["pertanyaan"].strip("\r\n")
+            if not pertanyaan.strip():
+                flash("Isi pertanyaan pada setiap soal yang dicentang.", "error")
+                return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
             tipe_soal = q["tipe_soal"]
             if tipe_soal not in QUESTION_TYPES:
                 flash("Jenis soal tidak dikenal.", "error")
                 return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
             opsi = {
-                letter: q[f"opsi_{letter}"].strip()
-                for letter in ["A", "B", "C", "D"]
+                letter: q[f"opsi_{letter}"].strip("\r\n")
+                for letter in "ABCDE"
             }
+            key = q["kunci_jawaban"].strip("\r\n")
+            if tipe_soal == "PG" and key and (key not in opsi or not opsi[key].strip()):
+                flash("Pilih kunci A–E yang opsi jawabannya telah diisi.", "error")
+                return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
             valid_questions.append({
                 "matkul": matkul,
                 "bab": bab,
                 "tipe_soal": tipe_soal,
                 "pertanyaan": pertanyaan,
                 "opsi_pg": opsi if tipe_soal == "PG" else None,
-                "kunci_jawaban": q["kunci_jawaban"].strip() or None,
+                "kunci_jawaban": key if key.strip() else None,
                 "pembahasan": q["pembahasan"].strip() or None,
             })
 
@@ -241,7 +255,7 @@ def upload():
 def list_materials():
     filters = {
         "q": request.args.get("q", "").strip(),
-        "matkul": request.args.get("matkul", "").strip(),
+        "matkul": selected_course(request.args),
         "kategori": request.args.get("kategori", "").strip(),
         "tahun": request.args.get("tahun", "").strip(),
         "semester": request.args.get("semester", "").strip(),

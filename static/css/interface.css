@@ -1,0 +1,69 @@
+html[data-palette="ui-gold"] { --primary:#203f79; --accent:#08746d; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#171a1d; --surface:#252a2e; --surface-subtle:#33393f;
+  --border:#475057; --border-strong:#606970; --text:#e4e6e5; --text-muted:#b3babc;
+  --shadow-sm:none; --shadow-md:none; --accent:#98c0b7;
+  --primary:#b1afd5; --primary-hover:color-mix(in oklab,var(--primary),white 12%);
+  --primary-soft:color-mix(in oklab,var(--primary) 14%,var(--surface));
+}
+html[data-theme="dark"][data-palette="ui-gold"] { --primary:#a4b8d3; }
+html[data-theme="dark"][data-palette="emerald"] { --primary:#a0c2af; }
+html[data-theme="dark"][data-palette="sunset"] { --primary:#d3af9c; }
+html[data-theme="dark"][data-palette="mono"] { --primary:#c0c3c5; }
+html[data-theme="dark"] :is(input,select,textarea,.code-preview) { background-color:var(--surface-subtle); color:var(--text); }
+html[data-theme="dark"] :is(.btn-primary,.button-primary,.brand-icon,.user-avatar) { color:#171a1d; }
+[data-theme="dark"] :is(.palette-dot,.swatch-preview) { filter:saturate(.43) brightness(1.35); }
+.brand-icon,.user-avatar { background:var(--primary); }
+.hero-card { background:var(--surface); color:var(--text); border:1px solid var(--border); }
+.hero-card .subtitle { color:var(--text-muted); }
+:is(.hero-card h1,.landing-title) {
+  width:fit-content; color:var(--primary);
+}
+@supports (background:linear-gradient(90deg in oklab,blue,teal)) {
+  [data-palette="ui-gold"] :is(.hero-card h1,.landing-title) {
+    background:linear-gradient(95deg in oklab,var(--primary),var(--accent));
+    background-clip:text; color:transparent;
+  }
+}
+.theme-control { position:relative; }
+.theme-control button { cursor:pointer; font-size:1.25rem; min-width:42px; }
+.theme-control .palette-dots {
+  position:absolute; top:100%; right:0; z-index:45; display:none;
+  flex-direction:column; background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px; gap:10px;
+}
+.theme-control:is(:hover,:focus-within) .palette-dots { display:flex; }
+.theme-control .palette-dot { width:22px; height:22px; }
+button.sidebar-logout { background:#982e39; color:#fff6f5; font-weight:750; border:1px solid #872832; }
+button.sidebar-logout:hover { background:#76202a; color:white; }
+[data-theme="dark"] button.sidebar-logout { background:#cf9d9f; color:#2c191b; border-color:#dab1b3; }
+.dashboard { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:20px; align-items:start; }
+.dashboard .recent-section { margin:0; }
+.dashboard .recent-grid { grid-template-columns:minmax(0,1fr); }
+.resume { border-inline-start:5px solid var(--primary); padding:clamp(20px,4vw,42px); }
+.resume h2 { font-size:1.55rem; }
+.resume .btn { margin-top:18px; }
+.card.stats-grid { gap:0; padding:8px; }
+.question-card h2,.option span,.question-card textarea { white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; }
+.question-card h2.multiline,.question-card textarea,.option span { font-family:ui-monospace,Consolas,monospace; line-height:1.6; }
+.question-card h2.multiline { background:var(--surface-subtle); padding:16px; border-radius:var(--radius-sm); }
+@media (max-width:740px) { .dashboard { grid-template-columns:minmax(0,1fr); } }
+html body form select:not([multiple]) {
+  appearance:none;
+  padding-inline:12px 38px !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%237b8792' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+  min-width:0; max-width:100%; text-overflow:ellipsis;
+}
+html:not([data-palette="ui-gold"]) { --hero-grad:var(--primary); }
+.slot-toggle { position:absolute; width:1px !important; height:1px; clip-path:inset(50%); }
+.slot-toggle:focus-visible + label { outline:2px solid var(--primary); outline-offset:3px; }
+.slot-switch { cursor:pointer; width:fit-content; margin-block:5px; }
+.slot-toggle:checked + label .add-slot,.slot-toggle:not(:checked) + label .remove-slot,
+.slot-toggle:not(:checked) ~ .question-card,
+.question-slot:not(:has(.slot-toggle:checked)) ~ .question-slot:not(:has(.slot-toggle:checked)),
+.question-card .essay-key { display:none; }
+.question-card:has(select[name="tipe_soal"] option[value="Essay"]:checked) :is(.pg-key,.pg-options-box) { display:none; }
+.question-card:has(select[name="tipe_soal"] option[value="Essay"]:checked) .essay-key { display:grid; }
+.answer-lines { white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; }

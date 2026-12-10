@@ -21,7 +21,9 @@
 </style>
 {% endblock %}
 
+{% from 'course_picker.html' import courses, rules %}
 {% block content %}
+{{ rules(courses_by_semester) }}
 <section class="card quiz-custom-card">
   <h1>{{ ui.t.qz_title }}</h1>
   <p class="subtitle">{{ ui.t.qz_subtitle }}</p>
@@ -30,16 +32,7 @@
     <div class="quiz-filter-grid">
       <label>
         <span>{{ ui.t.lbl_course }} *</span>
-        <select name="matkul">
-          <option value="" {% if not filters.matkul %}selected{% endif %}>{{ ui.t.all_courses }}</option>
-          {% for sem, courses in courses_by_semester.items() %}
-            <optgroup label="Semester {{ sem }}">
-              {% for course in courses %}
-                <option value="{{ course }}" {% if filters.matkul == course %}selected{% endif %}>{{ course }}</option>
-              {% endfor %}
-            </optgroup>
-          {% endfor %}
-        </select>
+        {{ courses(courses_by_semester, filters.matkul, ui.t.all_courses, ui.t.lbl_course) }}
       </label>
 
       <label>

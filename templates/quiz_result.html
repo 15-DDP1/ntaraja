@@ -30,7 +30,7 @@
 
 {% for item in results %}
   {% set q = item.question %}
-  {% set key = (q.kunci_jawaban or '')|trim %}
+  {% set key = (q.kunci_jawaban or '') %}
   <article class="card {% if item.is_correct is true %}result-benar{% elif item.is_correct is false %}result-salah{% endif %}">
     <div class="badges">
       <span class="badge">Soal {{ loop.index }} ({{ q.tipe_soal }})</span>
@@ -50,7 +50,7 @@
     <div class="answer-compare">
       <p><strong>Jawaban Anda:</strong> {{ item.user_answer or '(Tidak dijawab)' }}</p>
       {% if key %}
-        <p><strong>Kunci Jawaban:</strong> {{ key }}</p>
+        <p><strong>Kunci Jawaban:</strong> <span class="answer-lines">{{ key }}</span></p>
       {% endif %}
     </div>
 

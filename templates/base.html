@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block page_css %}{% endblock %}
   {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/interface.css') }}">
 </head>
 <body>
   {% set _lm %}{% block layout_mode %}{% endblock %}{% endset %}
@@ -31,7 +32,15 @@
         </a>
 
         <div class="header-controls">
-          <div class="palette-dots" title="Developer Color Palette">
+          <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}"
+             class="pill-toggle" title="Ganti Bahasa">
+            {{ 'EN' if ui.lang == 'id' else 'ID' }}
+          </a>
+          <div class="theme-control">
+            <form action="{{ url_for('prefs.set_pref') }}">
+              <button class="pill-toggle" name="theme" value="{{ 'dark' if ui.theme == 'light' else 'light' }}" aria-label="{{ 'Switch theme' if ui.lang == 'en' else 'Ganti tema' }}">{{ '☾' if ui.theme == 'light' else '☀' }}</button>
+            </form>
+            <div class="palette-dots" title="Developer Color Palette">
             {% for key, pal in ui.palettes.items() %}
               <a href="{{ url_for('prefs.set_pref', palette=key) }}"
                  class="palette-dot {% if ui.palette == key %}active{% endif %}"
@@ -40,14 +49,7 @@
                  aria-label="{{ pal.label }}"></a>
             {% endfor %}
           </div>
-          <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}"
-             class="pill-toggle" title="Ganti Bahasa">
-            {{ 'EN' if ui.lang == 'id' else 'ID' }}
-          </a>
-          <a href="{{ url_for('prefs.set_pref', theme='dark' if ui.theme == 'light' else 'light') }}"
-             class="pill-toggle" title="Ganti Mode Gelap/Terang">
-            {{ 'Dark' if ui.theme == 'light' else 'Light' }}
-          </a>
+          </div>
         </div>
       </div>
     </header>
@@ -185,6 +187,13 @@
           </div>
 
           <div class="header-controls">
+            <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}" class="pill-toggle">
+              {{ 'EN' if ui.lang == 'id' else 'ID' }}
+            </a>
+          <div class="theme-control">
+            <form action="{{ url_for('prefs.set_pref') }}">
+              <button class="pill-toggle" name="theme" value="{{ 'dark' if ui.theme == 'light' else 'light' }}" aria-label="{{ 'Switch theme' if ui.lang == 'en' else 'Ganti tema' }}">{{ '☾' if ui.theme == 'light' else '☀' }}</button>
+            </form>
             <div class="palette-dots" title="Color Palette">
               {% for key, pal in ui.palettes.items() %}
                 <a href="{{ url_for('prefs.set_pref', palette=key) }}"
@@ -194,12 +203,7 @@
                    aria-label="{{ pal.label }}"></a>
               {% endfor %}
             </div>
-            <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}" class="pill-toggle">
-              {{ 'EN' if ui.lang == 'id' else 'ID' }}
-            </a>
-            <a href="{{ url_for('prefs.set_pref', theme='dark' if ui.theme == 'light' else 'light') }}" class="pill-toggle">
-              {{ 'Dark' if ui.theme == 'light' else 'Light' }}
-            </a>
+          </div>
           </div>
         </header>
 
