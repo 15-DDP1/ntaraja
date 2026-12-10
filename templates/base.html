@@ -33,7 +33,7 @@
 
         <div class="header-controls">
           <a href="{{ url_for('prefs.set_pref', lang='en' if ui.lang == 'id' else 'id') }}"
-             class="pill-toggle" title="Ganti Bahasa">
+             class="pill-toggle" title="{{ tr('Ganti Bahasa') }}">
             {{ 'EN' if ui.lang == 'id' else 'ID' }}
           </a>
           <div class="theme-control">
@@ -59,7 +59,7 @@
         {% if messages %}
           <div class="flash-list container-narrow">
             {% for category, message in messages %}
-              <p class="flash flash-{{ category }}">{{ message }}</p>
+              <p class="flash flash-{{ category }}">{{ tr(message) }}</p>
             {% endfor %}
           </div>
         {% endif %}
@@ -84,7 +84,7 @@
             </span>
             <span class="brand-text">{{ ui.brand_name }}</span>
           </a>
-          <label for="sidebar-toggle" class="sidebar-close-btn" aria-label="Tutup Menu">&times;</label>
+          <label for="sidebar-toggle" class="sidebar-close-btn" aria-label="{{ tr('Tutup Menu') }}">&times;</label>
         </div>
 
         <nav class="sidebar-nav">
@@ -178,7 +178,7 @@
       <div class="workspace">
         <header class="topbar">
           <div class="topbar-left">
-            <label for="sidebar-toggle" class="hamburger-btn" aria-label="Buka Menu">
+            <label for="sidebar-toggle" class="hamburger-btn" aria-label="{{ tr('Buka Menu') }}">
               <span></span><span></span><span></span>
             </label>
             <div class="topbar-breadcrumb">
@@ -212,7 +212,7 @@
             {% if messages %}
               <div class="flash-list">
                 {% for category, message in messages %}
-                  <p class="flash flash-{{ category }}">{{ message }}</p>
+                  <p class="flash flash-{{ category }}">{{ tr(message) }}</p>
                 {% endfor %}
               </div>
             {% endif %}

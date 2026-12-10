@@ -1,34 +1,37 @@
 {% extends "base.html" %}
 {% block layout_mode %}auth{% endblock %}
-{% block title %}Lengkapi Profil | {{ ui.brand_name }}{% endblock %}
+{% block title %}{{ tr('Lengkapi Profil') }} | {{ ui.brand_name }}{% endblock %}
 
 {% block content %}
 <section class="auth-card auth-card-centered">
-  <span class="hero-eyebrow">Onboarding Mahasiswa</span>
-  <h1>Lengkapi Profil Anda</h1>
+  <span class="hero-eyebrow">{{ tr('Onboarding Mahasiswa') }}</span>
+  <h1>{{ tr('Lengkapi Profil Anda') }}</h1>
   <p class="subtitle">
-    Akun SSO: <strong>{{ session.get('username', '') }}</strong>. Lengkapi data ini satu kali untuk mulai mengakses arsip dan kuis.
+    {{ tr('Akun SSO:') }} <strong>{{ session.get('username', '') }}</strong>{{ tr('. Lengkapi data ini satu kali untuk mulai mengakses arsip dan kuis.') }}
   </p>
 
   <form method="post" class="form-stack">
-    <label>Nama Lengkap
+    <label>{{ tr('Nama Lengkap') }}
       <input name="nama" value="{{ session.get('display_name', '') }}" required>
     </label>
 
-    <label>Program / Jurusan
+    <label>{{ tr('Nama panggilan untuk arsip (opsional)') }}
+      <input name="nickname" maxlength="40" autocomplete="nickname" value="{{ request.form.get('nickname', '') }}">
+    </label>
+    <label>{{ tr('Program / Jurusan') }}
       <select name="jurusan" required>
-        <option value="">Pilih jurusan</option>
-        <option value="Ilmu Komputer">Ilmu Komputer (Reguler)</option>
-        <option value="Sistem Informasi">Sistem Informasi (Reguler)</option>
-        <option value="KKI">KKI (Kelas Khusus Internasional)</option>
+        <option value="">{{ tr('Pilih jurusan') }}</option>
+        <option value="Ilmu Komputer">{{ tr('Ilmu Komputer (Reguler)') }}</option>
+        <option value="Sistem Informasi">{{ tr('Sistem Informasi (Reguler)') }}</option>
+        <option value="KKI">{{ tr('KKI (Kelas Khusus Internasional)') }}</option>
       </select>
     </label>
 
-    <label>Angkatan
+    <label>{{ tr('Angkatan') }}
       <input type="number" name="angkatan" min="2000" max="2100" placeholder="2025" required>
     </label>
 
-    <button class="btn btn-primary btn-block" type="submit">Simpan Profil &amp; Lanjut</button>
+    <button class="btn btn-primary btn-block" type="submit">{{ tr('Simpan Profil & Lanjut') }}</button>
   </form>
 </section>
 {% endblock %}

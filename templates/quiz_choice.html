@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Quiz | {{ ui.brand_name }}{% endblock %}
+{% block page_title %}Quiz{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ 'Quiz in progress' if ui.lang == 'en' else 'Kuis yang belum selesai' }}</h1>
+  <p class="subtitle">{{ tr(draft.matkul) }} · {{ draft.question_ids|length }} {{ 'questions' if ui.lang == 'en' else 'soal' }}</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('quiz.play') }}">{{ 'Resume quiz' if ui.lang == 'en' else 'Lanjutkan kuis' }}</a>
+    <a class="btn btn-secondary" href="{{ url_for('quiz.setup', mode='new') }}">{{ 'Create new quiz' if ui.lang == 'en' else 'Buat kuis baru' }}</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,55 +1,51 @@
 {% extends "base.html" %}
 {% block title %}{{ ui.t.nav_history }} | {{ ui.brand_name }}{% endblock %}
 {% block page_title %}{{ ui.t.nav_history }}{% endblock %}
-
 {% block content %}
+<h1>{{ ui.t.history_title }}</h1>
+{% if view != 'ringkas' %}
+<nav class="tabs">
+  <a class="tab" href="{{ url_for('prefs.history') }}">{{ tr('Ringkasan') }}</a>
+  {% for tab, label in [('arsip','Riwayat arsip'),('kuis','Riwayat kuis')] %}
+  <a class="tab {{ 'active' if view == tab }}" href="{{ url_for('prefs.history', tab=tab) }}">{{ tr(label) }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% for kind, rows in entries.items() %}
 <section class="card">
-  <div class="page-header">
-    <div>
-      <h1>{{ ui.t.history_title }}</h1>
-      <p class="muted">{{ ui.t.hist_subtitle }}</p>
+  <h2>{{ ui.t.hist_uploads_title if kind == 'arsip' else ui.t.hist_quiz_title }}</h2>
+  <div class="form-stack top-gap">
+  {% for row in rows %}
+    <div class="info-box history-row">
+      <div><strong>{{ row.judul if kind == 'arsip' else tr(row.matkul) }}</strong>
+        <p class="muted">
+          {% if kind == 'arsip' %}{{ row.matkul }} · {{ tr(row.kategori) }}
+          {% elif row.score is none %}{{ tr('Evaluasi mandiri') }}{% else %}{{ row.score }}%{% endif %}
+        </p>
+      </div>
+      {% if kind == 'kuis' %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('quiz.result', attempt=row.attempt_id) }}">{{ tr('Lihat hasil') }}</a>
+      {% elif row.file_url %}
+      <a class="btn btn-secondary btn-sm" href="{{ row.file_url }}" target="_blank" rel="noopener">{{ ui.t.hist_open_file }}</a>
+      {% endif %}
+      {% if view == 'ringkas' and loop.last and more[kind] %}
+      <a class="btn btn-secondary" href="{{ url_for('prefs.history', tab=kind) }}">{{ tr('Lihat semua riwayat') }} {{ ('archive entries' if kind == 'arsip' else 'quiz attempts') if ui.lang == 'en' else kind }} →</a>
+      {% endif %}
+      <footer class="history-date">
+        {{ ('Uploaded' if kind == 'arsip' else 'Completed') if ui.lang == 'en' else ('Diunggah' if kind == 'arsip' else 'Diselesaikan') }}
+        <time datetime="{{ row.created_at }}">{{ row.created_at|action_date(ui.lang) }}</time>
+      </footer>
     </div>
-    <a href="{{ url_for('materials.upload') }}" class="btn btn-primary btn-sm">+ {{ ui.t.nav_upload }}</a>
+  {% else %}
+    <p class="muted">{{ ui.t.hist_no_uploads if kind == 'arsip' else ui.t.hist_no_quiz }}</p>
+  {% endfor %}
   </div>
-
-  <h2>{{ ui.t.hist_uploads_title }}</h2>
-  {% if uploads %}
-    <div class="form-stack top-gap">
-      {% for item in uploads %}
-        <div class="info-box history-row">
-          <div>
-            <strong>{{ item.judul }}</strong>
-            <p class="muted">{{ item.matkul }} · {{ item.kategori }}{% if item.bab %} · {{ item.bab }}{% endif %}</p>
-          </div>
-          {% if item.file_url %}
-            <a href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-              {{ ui.t.hist_open_file }}
-            </a>
-          {% endif %}
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="muted top-gap">{{ ui.t.hist_no_uploads }}</p>
+  {% if view != 'ringkas' %}
+  <nav class="actions">
+    {% if page > 1 %}<a href="{{ url_for('prefs.history',tab=view,page=page-1) }}">← {{ tr('Sebelumnya') }}</a>{% endif %}
+    {% if more[kind] %}<a href="{{ url_for('prefs.history',tab=view,page=page+1) }}">{{ tr('Berikutnya') }} →</a>{% endif %}
+  </nav>
   {% endif %}
 </section>
-
-<section class="card">
-  <h2>{{ ui.t.hist_quiz_title }}</h2>
-  {% if quiz_history %}
-    <div class="form-stack top-gap">
-      {% for qh in quiz_history %}
-        <div class="info-box history-row">
-          <strong>{{ qh.matkul }}</strong>
-          <span class="badge">{{ qh.score }}</span>
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="muted top-gap">{{ ui.t.hist_no_quiz }}</p>
-    <div class="top-gap">
-      <a href="{{ url_for('quiz.setup') }}" class="btn btn-primary btn-sm">{{ ui.t.nav_quiz }}</a>
-    </div>
-  {% endif %}
-</section>
+{% endfor %}
 {% endblock %}

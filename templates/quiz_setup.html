@@ -29,7 +29,16 @@
   <p class="subtitle">{{ ui.t.qz_subtitle }}</p>
 
   <form method="post" action="{{ url_for('quiz.start') }}">
+    {% if draft %}
+    <input type="hidden" name="mode" value="new">
+    <p class="muted">{{ 'Starting this quiz will replace your current draft.' if ui.lang == 'en' else 'Memulai kuis ini akan mengganti draf aktif.' }}</p>
+    <input type="hidden" name="replace_attempt" value="{{ draft.attempt_id }}">
+    <input type="hidden" name="replace_revision" value="{{ draft.revision }}">
+    {% endif %}
     <div class="quiz-filter-grid">
+      <label>{{ tr('Jumlah soal') }}
+        <input type="number" name="jumlah" min="1" step="1" placeholder="{{ tr('Semua soal') }}" value="{{ filters.jumlah }}">
+      </label>
       <label>
         <span>{{ ui.t.lbl_course }} *</span>
         {{ courses(courses_by_semester, filters.matkul, ui.t.all_courses, ui.t.lbl_course) }}
@@ -40,7 +49,7 @@
         <select name="kategori">
           <option value="" {% if not filters.kategori %}selected{% endif %}>{{ ui.t.all_categories }}</option>
           {% for cat in categories %}
-            <option value="{{ cat }}" {% if filters.kategori == cat %}selected{% endif %}>{{ cat }}</option>
+            <option value="{{ cat }}" {% if filters.kategori == cat %}selected{% endif %}>{{ tr(cat) }}</option>
           {% endfor %}
         </select>
       </label>
@@ -92,7 +101,7 @@
     <div class="quiz-match-banner">
       <div>
         <span class="match-eyebrow">{{ ui.t.qz_match_eyebrow }}</span>
-        <p class="match-count-text">{{ total_matched }} {{ ui.t.qz_found }} ({{ pg_count }} PG, {{ essay_count }} Essay)</p>
+        <p class="match-count-text">{{ total_matched }} {{ ui.t.qz_found }} ({{ pg_count }} {{ tr('PG,') }} {{ essay_count }} Essay)</p>
       </div>
 
       <div class="match-actions">
@@ -100,7 +109,7 @@
           {{ ui.t.qz_check_btn }}
         </button>
         <button class="btn btn-primary btn-pill" type="submit">
-          {{ ui.t.qz_start_btn }} &rarr;
+          {{ ('Start new quiz' if ui.lang == 'en' else 'Mulai kuis baru') if draft else ui.t.qz_start_btn }} &rarr;
         </button>
       </div>
     </div>

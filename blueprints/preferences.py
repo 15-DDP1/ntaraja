@@ -1,4 +1,7 @@
+from blueprints.localization import tr
+import secrets
 from flask import (
+    abort,
     Blueprint,
     current_app,
     flash,
@@ -71,7 +74,7 @@ TEXTS = {
         "nav_home": "Beranda",
         "nav_upload": "Upload Arsip",
         "nav_materials": "Lihat Materi",
-        "nav_quiz": "Mainkan Quiz",
+        "nav_quiz": "Quiz",
         "nav_history": "Riwayat",
         "nav_profile": "Profil",
         "nav_settings": "Pengaturan",
@@ -105,7 +108,7 @@ TEXTS = {
         "card_upload_title": "Upload Arsip & Soal",
         "card_upload_desc": "Unggah materi kuliah, soal Quiz, UTS, atau UAS lengkap dengan opsi answer key.",
         "card_upload_btn": "Lanjut Upload",
-        "card_quiz_title": "Mainkan Quiz",
+        "card_quiz_title": "Quiz",
         "card_quiz_desc": "Kustomisasi latihan berdasarkan matkul, tahun, semester, kunci jawaban, dan timer.",
         "card_quiz_btn": "Atur & Mulai Quiz",
         "card_mat_title": "Lihat Materi",
@@ -200,7 +203,7 @@ TEXTS = {
         "nav_home": "Home",
         "nav_upload": "Upload Archive",
         "nav_materials": "Browse Materials",
-        "nav_quiz": "Play Quiz",
+        "nav_quiz": "Quiz",
         "nav_history": "History",
         "nav_profile": "Profile",
         "nav_settings": "Settings",
@@ -234,7 +237,7 @@ TEXTS = {
         "card_upload_title": "Upload Archive & Questions",
         "card_upload_desc": "Share lecture notes, Quiz, Midterm, or Final archives with optional answer keys.",
         "card_upload_btn": "Continue Upload",
-        "card_quiz_title": "Play Quiz",
+        "card_quiz_title": "Quiz",
         "card_quiz_desc": "Customize practice sessions by course, year, semester, answer key, and timer.",
         "card_quiz_btn": "Setup & Start Quiz",
         "card_mat_title": "Browse Materials",
@@ -351,6 +354,7 @@ def inject_ui_preferences():
         brand_name = "ArsipAnda"
 
     return {
+        "tr": tr,
         "ui": {
             "palette": palette,
             "theme": theme,
@@ -394,10 +398,67 @@ def settings():
     return render_template("settings.html")
 
 
-@prefs_bp.route("/profile")
+def _quiz_metrics(client, user_id):
+    total = graded = points = 0
+    cursor = None
+    while True:
+        query = client.table("quiz_completions").select("attempt_id,score").eq("user_id", user_id)
+        if cursor:
+            query = query.gt("attempt_id", cursor)
+        rows = query.order("attempt_id").limit(500).execute().data or []
+        if not rows:
+            break
+        total += len(rows)
+        scores = [row["score"] for row in rows if row["score"] is not None]
+        graded += len(scores)
+        points += sum(scores)
+        cursor = rows[-1]["attempt_id"]
+    return total, round(points / graded) if graded else None
+
+
+@prefs_bp.app_template_filter("action_date")
+def action_date(value, lang="id"):
+    from datetime import datetime, timedelta, timezone
+    if not value:
+        return "—"
+    try:
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return "—"
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    local = stamp.astimezone(timezone(timedelta(hours=7)))
+    months = ("Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember"
+              if lang != "en" else "January February March April May June July August September October November December")
+    return f"{local.day} {months.split()[local.month - 1]} {local.year}"
+
+
+@prefs_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
     user_id = session["user_id"]
+    if request.method == "POST":
+        token = session.get("logout_token")
+        if not token or not secrets.compare_digest(token, request.form.get("token", "")):
+            abort(400)
+        name = request.form.get("nama", "").strip()
+        nickname = request.form.get("nickname", "").strip()
+        if not name or len(name) > 120 or len(nickname) > 40:
+            flash("Periksa panjang nama lengkap dan nama panggilan.", "error")
+        else:
+            from supabase_client import get_profile_client
+            try:
+                saved = (get_profile_client().table("users")
+                         .update({"nama": name, "nickname": nickname or None})
+                         .eq("id", user_id).execute())
+                if not saved.data:
+                    raise ValueError("Profile missing")
+                session["display_name"] = name
+                flash("Profil berhasil disimpan.", "success")
+            except Exception:
+                current_app.logger.exception("Profile update failed")
+                flash("Profil belum tersimpan. Periksa konfigurasi Supabase.", "error")
+        return redirect(url_for("prefs.profile"))
     user_profile = None
     uploads_count = 0
     try:
@@ -429,10 +490,12 @@ def profile():
     except Exception:
         current_app.logger.debug("Profile lookup skipped or unavailable")
 
-    quiz_history = session.get("quiz_history", [])
-    quizzes_count = len(quiz_history)
-    scored_quizzes = [q.get("score") for q in quiz_history if isinstance(q.get("score"), (int, float))]
-    avg_score = round(sum(scored_quizzes) / len(scored_quizzes)) if scored_quizzes else 0
+    quizzes_count = avg_score = None
+    try:
+        quizzes_count, avg_score = _quiz_metrics(get_profile_client(), user_id)
+    except Exception:
+        current_app.logger.exception("Unable to load profile quiz metrics")
+        flash("Statistik kuis belum dapat dimuat.", "error")
 
     lang = request.cookies.get("ui_lang", "id")
     if lang not in ("id", "en"):
@@ -470,22 +533,33 @@ def profile():
 @prefs_bp.route("/history")
 @login_required
 def history():
-    uploads = []
-    try:
-        from supabase_client import get_supabase_client
+    from supabase_client import get_profile_client, get_supabase_client
+    from flask import abort
 
-        uploads = (
-            get_supabase_client()
-            .table("materials")
-            .select("*")
-            .eq("uploaded_by", session["user_id"])
-            .order("created_at", desc=True)
-            .limit(20)
-            .execute()
-            .data
-            or []
-        )
-    except Exception:
-        current_app.logger.debug("History lookup skipped or unavailable")
-    quiz_history = session.get("quiz_history", [])
-    return render_template("history.html", uploads=uploads, quiz_history=quiz_history)
+    view = request.args.get("tab", "ringkas")
+    if view not in {"ringkas", "arsip", "kuis"}:
+        abort(404)
+    page = max(1, request.args.get("page", 1, type=int))
+    limit = 7 if view == "ringkas" else 25
+    offset = 0 if view == "ringkas" else (page - 1) * limit
+    entries = {}
+    more = {}
+    for kind in ("arsip", "kuis"):
+        if view not in ("ringkas", kind):
+            continue
+        try:
+            if kind == "arsip":
+                query = get_supabase_client().table("materials").select("*").eq("uploaded_by", session["user_id"])
+                tie = "id"
+            else:
+                query = (get_profile_client().table("quiz_completions")
+                         .select("attempt_id,matkul,score,created_at").eq("user_id", session["user_id"]))
+                tie = "attempt_id"
+            rows = query.order("created_at", desc=True).order(tie, desc=True).range(offset, offset + limit).execute().data or []
+        except Exception:
+            current_app.logger.exception("History query failed")
+            flash((("Could not load archive history." if kind == "arsip" else "Could not load quiz history.") if request.cookies.get("ui_lang") == "en" else f"Riwayat {kind} belum dapat dimuat."), "error")
+            rows = []
+        entries[kind] = rows[:limit]
+        more[kind] = len(rows) > limit
+    return render_template("history.html", entries=entries, more=more, view=view, page=page)

@@ -1,3 +1,4 @@
+from blueprints.localization import tr
 from blueprints.course_choice import selected_course
 import re
 import uuid
@@ -5,7 +6,8 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 from werkzeug.utils import secure_filename
 from blueprints.auth import login_required
 from courses import COURSES_BY_SEMESTER, get_semester_by_matkul
-from supabase_client import get_bucket_name, get_supabase_client
+from supabase_client import get_bucket_name, get_supabase_client, get_profile_client
+from datetime import datetime, timedelta, timezone
 
 materials_bp = Blueprint("materials", __name__)
 ALLOWED_EXTENSIONS = {"pdf", "ppt", "pptx", "doc", "docx", "png", "jpg", "jpeg"}
@@ -236,7 +238,7 @@ def upload():
             for row in valid_questions:
                 row["material_id"] = material_id
             client.table("questions").insert(valid_questions).execute()
-            flash(f"{len(valid_questions)} soal berhasil diunggah.", "success")
+            flash((f"Questions uploaded: {len(valid_questions)}." if request.cookies.get("ui_lang") == "en" else f"{len(valid_questions)} soal berhasil diunggah."), "success")
         else:
             flash("Data berhasil diunggah.", "success")
 
@@ -248,6 +250,33 @@ def upload():
         flash("Upload gagal. Periksa koneksi Storage dan tabel Supabase.", "error")
 
     return _render_upload(mode, matkul, jenis, semester, form_data, questions_draft)
+
+
+@materials_bp.app_template_filter("relative_upload")
+def relative_upload(value, lang="id", now=None):
+    if not value:
+        return ""
+    try:
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    now = now or datetime.now(timezone.utc)
+    wib = timezone(timedelta(hours=7))
+    days = (now.astimezone(wib).date() - stamp.astimezone(wib).date()).days
+    seconds = max(0, int((now - stamp).total_seconds()))
+    if days > 0:
+        n, unit, english = days, "hari", "day"
+    elif seconds >= 3600:
+        n, unit, english = seconds // 3600, "jam", "hour"
+    elif seconds >= 60:
+        n, unit, english = seconds // 60, "menit", "minute"
+    else:
+        return "just now" if lang == "en" else "baru saja"
+    if lang == "en":
+        return f"{n} {english}{'s' if n != 1 else ''} ago"
+    return f"{n} {unit} lalu"
 
 
 @materials_bp.route("/materi")
@@ -288,14 +317,18 @@ def list_materials():
         except Exception:
             pass
 
-        # Ambil nama pengunggah dari tabel users (opsional jika tersedia)
         user_names = {}
+        owners = sorted({item["uploaded_by"] for item in raw_materials if item.get("uploaded_by")})
         try:
-            u_rows = client.table("users").select("id, full_name, username").execute().data or []
-            for u in u_rows:
-                user_names[u["id"]] = u.get("full_name") or u.get("username") or "Mahasiswa UI"
+            for offset in range(0, len(owners), 100):
+                rows = (get_profile_client().table("users").select("id,nickname,nama")
+                        .in_("id", owners[offset:offset + 100]).execute().data or [])
+                for row in rows:
+                    name = (row.get("nickname") or "").strip() or (row.get("nama") or "").strip()
+                    if name:
+                        user_names[row["id"]] = name
         except Exception:
-            pass
+            current_app.logger.warning("Archive uploader names unavailable")
 
         years_set = {str(y) for y in range(2022, 2027)}
         enriched = []
@@ -306,7 +339,7 @@ def list_materials():
             has_key = bool(item.get("can_be_quiz")) or (item.get("id") in ids_with_key)
             item["display_year"] = yr
             item["has_answer_key"] = has_key
-            item["uploader_name"] = user_names.get(item.get("uploaded_by"), "Mahasiswa UI")
+            item["uploader_name"] = user_names.get(item.get("uploaded_by")) or (f"@{item['uploaded_by']}" if item.get("uploaded_by") else None)
             enriched.append(item)
 
         available_years = sorted(years_set, reverse=True)

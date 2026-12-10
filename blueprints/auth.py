@@ -1,3 +1,4 @@
+from blueprints.localization import tr
 import hmac
 import os
 import secrets
@@ -25,10 +26,10 @@ def login_required(view):
     return wrapped
 
 
-def _profile_exists(user_id):
+def _get_profile(user_id):
     client = get_profile_client()
-    rows = client.table("users").select("id").eq("id", user_id).limit(1).execute().data or []
-    return bool(rows)
+    rows = client.table("users").select("id,nama").eq("id", user_id).limit(1).execute().data or []
+    return rows[0] if rows else None
 
 
 def _get_attempt_db_path():
@@ -101,7 +102,7 @@ def _validate_ticket(ticket, service):
             service,
             snippet,
         )
-        raise CasFailure(f"HTTP {response.status_code}, respons bukan XML CAS.")
+        raise CasFailure(f"HTTP {response.status_code}, {tr('respons bukan XML CAS.')}")
     failure = root.find("cas:authenticationFailure", ns)
     if failure is not None:
         code = failure.get("code", "")
@@ -116,10 +117,10 @@ def _validate_ticket(ticket, service):
                 reason += " (CAS menyebut tiket sudah dipakai)"
         raise CasFailure(f"HTTP {response.status_code}, {reason}.")
     if response.status_code != 200:
-        raise CasFailure(f"HTTP {response.status_code}, validasi ditolak.")
+        raise CasFailure(f"HTTP {response.status_code}, {tr('validasi ditolak.')}")
     username = root.findtext("cas:authenticationSuccess/cas:user", "", ns).strip()
     if not username:
-        raise CasFailure("Identitas pengguna kosong.")
+        raise CasFailure(tr("Identitas pengguna kosong."))
     attrs = root.find("cas:authenticationSuccess/cas:attributes", ns)
     fullname = ""
     if attrs is not None:
@@ -172,13 +173,13 @@ def _validate_once(attempt, ticket, service):
             row = db.execute("SELECT ticket,username,fullname,error FROM attempts WHERE attempt=?",
                              (attempt,)).fetchone()
             if not row or row[0] != fingerprint:
-                raise CasFailure("Percobaan login sudah berubah. Mulai kembali.")
+                raise CasFailure(tr("Percobaan login sudah berubah. Mulai kembali."))
             if row[3]:
                 raise CasFailure(row[3])
             if row[1]:
                 return row[1], row[2]
             time.sleep(0.1)
-        raise CasFailure("Validasi pertama belum selesai. Mulai login kembali.")
+        raise CasFailure(tr("Validasi pertama belum selesai. Mulai login kembali."))
 
 
 @auth_bp.route("/callback")
@@ -206,7 +207,7 @@ def callback():
         # Coba ulang otomatis 1x jika tiket pertama kedaluwarsa karena cold start
         if isinstance(exc, CasFailure) and "INVALID_TICKET" in detail and not retried:
             return redirect(url_for("auth.sso", retry=1))
-        flash(f"Login SSO UI gagal. {detail}", "error")
+        flash((f"UI SSO sign-in failed. {detail}" if request.cookies.get("ui_lang") == "en" else f"Login SSO UI gagal. {detail}"), "error")
         return redirect(url_for("auth.login"))
 
     session.clear()
@@ -215,7 +216,10 @@ def callback():
     session["username"] = username
     session["display_name"] = fullname
     try:
-        if not _profile_exists(username):
+        profile = _get_profile(username)
+        if profile:
+            session["display_name"] = profile.get("nama") or fullname
+        else:
             session["cas_destination"] = "auth.profile"
             return redirect(url_for("auth.profile"))
     except Exception:
@@ -233,6 +237,10 @@ def profile():
         jurusan = request.form.get("jurusan", "").strip()
         angkatan_raw = request.form.get("angkatan", "").strip()
         nama = request.form.get("nama", session.get("display_name", "")).strip()
+        nickname = request.form.get("nickname", "").strip()
+        if len(nickname) > 40:
+            flash("Nama panggilan maksimal 40 karakter.", "error")
+            return render_template("register_profile.html"), 400
         if jurusan not in {"Ilmu Komputer", "Sistem Informasi", "KKI"}:
             flash("Pilih jurusan yang tersedia.", "error")
             return redirect(url_for("auth.profile"))
@@ -243,8 +251,9 @@ def profile():
             client = get_profile_client()
             client.table("users").upsert({
                 "id": session["user_id"], "nama": nama or session["username"],
-                "jurusan": jurusan, "angkatan": int(angkatan_raw),
+                "jurusan": jurusan, "angkatan": int(angkatan_raw), "nickname": nickname or None,
             }).execute()
+            session["display_name"] = nama or session["username"]
             session.pop("cas_destination", None)
             flash("Profil berhasil disimpan.", "success")
             return redirect(url_for("home.index"))

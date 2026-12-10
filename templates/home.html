@@ -33,7 +33,7 @@
 {% block content %}
 <section class="card hero-card">
   <div>
-    <h1>{{ ui.t.home_hello }}, {{ session.get('display_name', 'Mahasiswa') }}!</h1>
+    <h1>{{ ui.t.home_hello }}, {{ session.get('display_name', tr('Mahasiswa')) }}!</h1>
     <p class="subtitle">{{ ui.t.home_subtitle }}</p>
   </div>
 </section>
@@ -61,11 +61,11 @@
   <section class="card resume">
     {% if draft %}
     <h2>{{ 'Resume quiz' if ui.lang == 'en' else 'Lanjutkan kuis' }}</h2>
-    <p>{{ draft.matkul }} · {{ draft.question_ids|length }} {{ 'questions' if ui.lang == 'en' else 'soal' }}</p>
-    <a class="btn btn-primary" href="{{ url_for('quiz.play') }}">{{ 'Continue' if ui.lang == 'en' else 'Lanjutkan pengerjaan' }} &rarr;</a>
+    <p>{{ tr(draft.matkul) }} · {{ draft.question_ids|length }} {{ 'questions' if ui.lang == 'en' else 'soal' }}</p>
+    <a class="btn btn-secondary" href="{{ url_for('quiz.play') }}">{{ 'Continue' if ui.lang == 'en' else 'Lanjutkan pengerjaan' }} &rarr;</a>
     {% else %}
     <h2>{{ 'No quiz in progress' if ui.lang == 'en' else 'Belum ada kuis yang berlangsung' }}</h2>
-    <a class="btn btn-primary" href="{{ url_for('quiz.setup') }}">{{ ui.t.card_quiz_btn }} &rarr;</a>
+    <a class="btn btn-secondary" href="{{ url_for('quiz.setup') }}">{{ ui.t.card_quiz_btn }} &rarr;</a>
     {% endif %}
   </section>
 <section class="card recent-section">
@@ -78,9 +78,10 @@
   <div class="recent-grid">
     {% for act in recent_activities %}
     <a href="{{ act.url }}" class="recent-item" {% if act.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
-      <span class="recent-tag">{{ act.type }}</span>
+      <span class="recent-tag">{{ tr(act.type) }}</span>
       <p class="recent-title">{{ act.title }}</p>
       <p class="recent-sub">{{ act.subtitle }}</p>
+      <time class="activity-date" datetime="{{ act.created_at }}">{{ act.created_at|action_date(ui.lang) }}</time>
     </a>
     {% endfor %}
   </div>
