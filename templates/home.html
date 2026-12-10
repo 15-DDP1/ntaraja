@@ -1,93 +1,129 @@
 {% extends "base.html" %}
-{% block title %}{{ ui.t.nav_home }} | {{ ui.brand_name }}{% endblock %}
-{% block page_title %}{{ ui.t.nav_home }}{% endblock %}
+{% set is_en = (ui.lang == 'en') %}
 
-{% block extra_css %}
-<style>
-  .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 20px 0 22px; }
-  .stat-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
-  .stat-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted, #64748b); }
-  .stat-value { font-size: 1.85rem; font-weight: 800; color: var(--text, #0f172a); line-height: 1.1; }
-  .service-icon { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-  .service-icon-blue { background: var(--primary-soft, #dbeafe); color: var(--primary, #2563eb); }
-  .service-icon-amber { background: #fef3c7; color: #d97706; }
-  .quick-row-two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
-  .recent-section { margin-top: 24px; padding: 20px; }
-  .recent-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .recent-header h2 { margin: 0; font-size: 1.1rem; }
-  .recent-link { font-size: 0.88rem; font-weight: 600; color: var(--primary, #2563eb); text-decoration: none; }
-  .recent-link:hover { text-decoration: underline; }
-  .recent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .recent-item { display: block; padding: 14px 16px; border: 1px solid var(--border, #e2e8f0); border-radius: 12px; background: var(--surface-subtle, #f8fafc); text-decoration: none; transition: transform 0.15s ease, border-color 0.15s ease; }
-  .recent-item:hover { transform: translateY(-2px); border-color: var(--primary, #2563eb); }
-  .recent-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary, #2563eb); margin-bottom: 4px; }
-  .recent-title { margin: 0 0 4px; font-size: 0.94rem; font-weight: 700; color: var(--text, #0f172a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .recent-sub { margin: 0; font-size: 0.82rem; color: var(--text-muted, #64748b); }
-  @media (max-width: 900px) {
-    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .recent-grid { grid-template-columns: 1fr; }
-  }
-</style>
-{% endblock %}
+{% block title %}{{ 'Home' if is_en else 'Beranda' }} · {{ (ui.brand_name or 'Arsipanda')|replace('ArsipAnda', 'Arsipanda') }}{% endblock %}
+{% block page_title %}{{ 'Home' if is_en else 'Beranda' }}{% endblock %}
 
 {% block content %}
-<section class="card hero-card">
-  <div>
-    <h1>{{ ui.t.home_hello }}, {{ session.get('display_name', tr('Mahasiswa')) }}!</h1>
-    <p class="subtitle">{{ ui.t.home_subtitle }}</p>
-  </div>
-</section>
+  {% set s = stats if (stats is defined and stats is mapping) else {} %}
+  {% set m_count = s.get('total_materials') if s.get('total_materials') is not none else (s.get('materials_count') if s.get('materials_count') is not none else (s.get('materials') if s.get('materials') is not none else (total_materials|default(materials_count|default(0))))) %}
+  {% set q_count = s.get('total_questions') if s.get('total_questions') is not none else (s.get('questions_count') if s.get('questions_count') is not none else (s.get('questions') if s.get('questions') is not none else (total_questions|default(questions_count|default(0))))) %}
+  {% set quiz_count = s.get('quizzes_completed') if s.get('quizzes_completed') is not none else (s.get('completed_quizzes') if s.get('completed_quizzes') is not none else (s.get('quizzes') if s.get('quizzes') is not none else (quizzes_completed|default(completed_quizzes|default(0))))) %}
+  {% set up_count = s.get('your_uploads') if s.get('your_uploads') is not none else (s.get('user_uploads') if s.get('user_uploads') is not none else (s.get('uploads') if s.get('uploads') is not none else (your_uploads|default(user_uploads|default(0))))) %}
+  {% set greeting_name = session.get('display_name') or session.get('username') or ('Student' if is_en else 'Mahasiswa') %}
 
-<section class="card stats-grid">
-  <div class="stat-card">
-    <span class="stat-label">{{ ui.t.stat_total_materials }}</span>
-    <span class="stat-value">{{ stats.total_materi }}</span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-label">{{ ui.t.stat_total_questions }}</span>
-    <span class="stat-value">{{ stats.total_soal }}</span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-label">{{ ui.t.stat_quiz_done }}</span>
-    <span class="stat-value">{{ stats.quiz_selesai }}</span>
-  </div>
-  <div class="stat-card">
-    <span class="stat-label">{{ ui.t.stat_your_uploads }}</span>
-    <span class="stat-value">{{ stats.upload_anda }}</span>
-  </div>
-</section>
+  <section class="card">
+    <h1>{{ ('Hello, ' ~ greeting_name ~ '!') if is_en else ('Halo, ' ~ greeting_name ~ '!') }}</h1>
+    <p class="muted">{{ 'Choose a feature below to upload materials, practice quizzes, or browse study archives.' if is_en else 'Pilih fitur di bawah untuk mengunggah materi, latihan kuis, atau menelusuri arsip.' }}</p>
+  </section>
 
-<div class="dashboard">
-  <section class="card resume">
-    {% if draft %}
-    <h2>{{ 'Resume quiz' if ui.lang == 'en' else 'Lanjutkan kuis' }}</h2>
-    <p>{{ tr(draft.matkul) }} · {{ draft.question_ids|length }} {{ 'questions' if ui.lang == 'en' else 'soal' }}</p>
-    <a class="btn btn-secondary" href="{{ url_for('quiz.play') }}">{{ 'Continue' if ui.lang == 'en' else 'Lanjutkan pengerjaan' }} &rarr;</a>
+  <section class="card stats-strip">
+    <div class="stat-item">
+      <span class="stat-label">{{ 'Total Materials' if is_en else 'Total Materi' }}</span>
+      <strong class="stat-num">{{ m_count }}</strong>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">{{ 'Question Bank' if is_en else 'Total Bank Soal' }}</span>
+      <strong class="stat-num">{{ q_count }}</strong>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">{{ 'Quizzes Completed' if is_en else 'Quiz Selesai' }}</span>
+      <strong class="stat-num">{{ quiz_count }}</strong>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">{{ 'Your Uploads' if is_en else 'Upload Anda' }}</span>
+      <strong class="stat-num">{{ up_count }}</strong>
+    </div>
+  </section>
+
+  <section class="home-grid" style="margin-bottom: 18px;">
+    <article class="card menu-card">
+      <div>
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <h2>{{ 'Upload Material' if is_en else 'Upload Materi' }}</h2>
+        <p class="muted">{{ 'Contribute study materials or multi-question banks grouped by semester.' if is_en else 'Bagikan materi kuliah atau bank soal multi-soal yang terkelompok per semester.' }}</p>
+      </div>
+      <div>
+        <a href="{{ url_for('materials.upload') }}" class="btn btn-secondary btn-sm">
+          {{ 'Open Upload →' if is_en else 'Buka Upload →' }}
+        </a>
+      </div>
+    </article>
+
+    <article class="card menu-card">
+      <div>
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <h2>{{ 'Browse Materials' if is_en else 'Lihat Materi' }}</h2>
+        <p class="muted">{{ 'Filter archives by course, semester, category, or answer key status.' if is_en else 'Saring arsip berdasarkan mata kuliah, semester, kategori, atau kunci jawaban.' }}</p>
+      </div>
+      <div>
+        <a href="{{ url_for('materials.list_materials') }}" class="btn btn-secondary btn-sm">
+          {{ 'Browse Archive →' if is_en else 'Telusuri Arsip →' }}
+        </a>
+      </div>
+    </article>
+
+    <article class="card menu-card">
+      <div>
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <h2>{{ 'Practice Quiz' if is_en else 'Mainkan Quiz' }}</h2>
+        <p class="muted">{{ 'Start timed practice sessions with draft saving and instant grading.' if is_en else 'Mulai latihan kuis ber-timer dengan fitur simpan draf dan koreksi otomatis.' }}</p>
+      </div>
+      <div>
+        <a href="{{ url_for('quiz.setup') }}" class="btn btn-secondary btn-sm">
+          {{ 'Setup & Start Quiz →' if is_en else 'Atur & Mulai Quiz →' }}
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="activity-head">
+      <h2 style="margin-bottom: 0;">{{ 'Recent Activity' if is_en else 'Aktivitas Terbaru' }}</h2>
+      <a href="{{ url_for('prefs.history') }}" style="font-size: 0.85rem; font-weight: 600;">
+        {{ 'View All History →' if is_en else 'Lihat Semua Riwayat →' }}
+      </a>
+    </div>
+
+    {% set items = recent_activities or activities or [] %}
+    {% if items %}
+      <div class="activity-list">
+        {% for act in items[:4] %}
+          {% set raw_date = (act.date or act.created_at or '')|string %}
+          <div class="activity-row">
+            <div class="activity-kind">{{ tr(act.kind or act.type or ('Archive' if is_en else 'Arsip')) }}</div>
+            <div class="activity-title">{{ act.title }}</div>
+            {% if act.course or act.matkul or act.semester %}
+              <div class="activity-sub">
+                {{ act.course or act.matkul or '' }}
+                {% if act.semester %} · Semester {{ act.semester }}{% endif %}
+              </div>
+            {% endif %}
+            {% if raw_date %}
+              <div class="activity-date">{{ raw_date[:10] }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
     {% else %}
-    <h2>{{ 'No quiz in progress' if ui.lang == 'en' else 'Belum ada kuis yang berlangsung' }}</h2>
-    <a class="btn btn-secondary" href="{{ url_for('quiz.setup') }}">{{ ui.t.card_quiz_btn }} &rarr;</a>
+      <p class="muted" style="margin-bottom: 0;">
+        {{ 'No recent activity yet.' if is_en else 'Belum ada aktivitas terbaru.' }}
+      </p>
     {% endif %}
   </section>
-<section class="card recent-section">
-  <div class="recent-header">
-    <h2>{{ ui.t.recent_title }}</h2>
-    <a href="{{ url_for('prefs.history') }}" class="recent-link">{{ ui.t.recent_all }} &rarr;</a>
-  </div>
-
-  {% if recent_activities %}
-  <div class="recent-grid">
-    {% for act in recent_activities %}
-    <a href="{{ act.url }}" class="recent-item" {% if act.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
-      <span class="recent-tag">{{ tr(act.type) }}</span>
-      <p class="recent-title">{{ act.title }}</p>
-      <p class="recent-sub">{{ act.subtitle }}</p>
-      <time class="activity-date" datetime="{{ act.created_at }}">{{ act.created_at|action_date(ui.lang) }}</time>
-    </a>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="subtitle">{{ ui.t.recent_empty }}</p>
-  {% endif %}
-</section>
-</div>
 {% endblock %}

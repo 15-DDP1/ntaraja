@@ -1,90 +1,64 @@
 {% extends "base.html" %}
-{% block title %}{{ ui.t.nav_profile }} | {{ ui.brand_name }}{% endblock %}
-{% block page_title %}{{ ui.t.nav_profile }}{% endblock %}
+{% set is_en = (ui.lang == 'en') %}
 
-{% block extra_css %}
-<style>
-  .profile-layout { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
-  .profile-summary-card { padding: 28px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .profile-avatar-lg { width: 84px; height: 84px; border-radius: 50%; background: var(--primary, #2563eb); color: #ffffff; font-size: 2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-  .profile-summary-card h1 { margin: 0 0 4px; font-size: 1.25rem; color: var(--text, #0f172a); }
-  .profile-handle { margin: 0 0 12px; font-size: 0.88rem; color: var(--text-muted, #64748b); }
-  .profile-academic-badge { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--primary-soft, #dbeafe); color: var(--primary, #1d4ed8); font-size: 0.8rem; font-weight: 700; margin-bottom: 22px; }
-  .profile-metrics { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .metric-box { padding: 12px 8px; border-radius: 12px; background: var(--surface-subtle, #f8fafc); border: 1px solid var(--border, #e2e8f0); }
-  .metric-value { display: block; font-size: 1.25rem; font-weight: 800; color: var(--text, #0f172a); line-height: 1.2; }
-  .metric-label { display: block; font-size: 0.76rem; color: var(--text-muted, #64748b); margin-top: 2px; }
-  .profile-detail-card { padding: 26px 28px; }
-  .profile-detail-card h2 { margin: 0 0 18px; font-size: 1.2rem; }
-  .profile-readonly-list { display: flex; flex-direction: column; gap: 16px; }
-  .readonly-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--text, #0f172a); }
-  .readonly-field input { height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border, #dbe3ee); background: var(--surface-subtle, #f1f5f9); color: var(--text-muted, #475569); font-size: 0.92rem; width: 100%; box-sizing: border-box; cursor: default; }
-  .profile-triple-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  @media (max-width: 900px) {
-    .profile-layout { grid-template-columns: 1fr; }
-    .profile-triple-row { grid-template-columns: 1fr; }
-  }
-</style>
-{% endblock %}
+{% block title %}{{ 'Profile' if is_en else 'Profil' }} · {{ (ui.brand_name or 'Arsipanda')|replace('ArsipAnda', 'Arsipanda') }}{% endblock %}
+{% block page_title %}{{ 'Profile' if is_en else 'Profil' }}{% endblock %}
 
 {% block content %}
-<div class="profile-layout">
-  <section class="card profile-summary-card">
-    <div class="profile-avatar-lg" aria-hidden="true">{{ profile_data.nama[0]|upper }}</div>
-    <h1>{{ profile_data.nama }}</h1>
-    <p class="profile-handle">@{{ profile_data.username }}</p>
+  {% set p = profile or {} %}
+  {% set full_name = p.get('full_name') or p.get('display_name') or session.get('display_name') or session.get('username') or 'User' %}
+  {% set uname = p.get('username') or session.get('username') or session.get('user_id') or 'student' %}
+  {% set program = p.get('program') or ('Regular' if is_en else 'Reguler') %}
+  {% set major = p.get('major') or p.get('jurusan') or ('Computer Science' if is_en else 'Ilmu Komputer') %}
+  {% set cohort = p.get('cohort') or p.get('angkatan') or '2026' %}
 
-    <span class="profile-academic-badge">
-      {{ profile_data.program }} · {{ profile_data.jurusan }} {{ profile_data.angkatan }}
-    </span>
+  <div class="profile-grid">
+    <aside class="card profile-summary-card">
+      <div class="profile-avatar-lg">{{ full_name[0]|upper }}</div>
+      <h2 style="margin-bottom: 0;">{{ full_name }}</h2>
+      <div class="profile-handle">@{{ uname }}</div>
+      <div class="profile-badge">{{ program }} · {{ major }} {{ cohort }}</div>
 
-    <div class="profile-metrics">
-      <div class="metric-box">
-        <span class="metric-value">{{ uploads_count }}</span>
-        <span class="metric-label">{{ ui.t.prof_uploads }}</span>
+      <div class="profile-mini-stats">
+        <div class="profile-mini-box">
+          <strong>{{ p.get('uploads_count', 0) }}</strong>
+          <span>{{ 'Uploads' if is_en else 'Uploads' }}</span>
+        </div>
+        <div class="profile-mini-box">
+          <strong>{{ p.get('quizzes_count', 0) }}</strong>
+          <span>{{ 'Quizzes' if is_en else 'Quizzes' }}</span>
+        </div>
+        <div class="profile-mini-box">
+          <strong>{{ p.get('avg_score', '—') }}</strong>
+          <span>{{ 'Avg Score' if is_en else 'Avg Score' }}</span>
+        </div>
       </div>
-      <div class="metric-box">
-        <span class="metric-value">{{ quizzes_count if quizzes_count is not none else '—' }}</span>
-        <span class="metric-label">{{ ui.t.prof_quizzes }}</span>
+    </aside>
+
+    <section class="card profile-details-card">
+      <h2 style="margin-bottom: 16px;">{{ 'Profile' if is_en else 'Profil' }}</h2>
+
+      <div class="form-stack">
+        <div class="form-group">
+          <span class="muted" style="font-weight: 600; color: var(--text);">{{ 'Full Name' if is_en else 'Nama Lengkap' }}</span>
+          <div class="readonly-field">{{ full_name }}</div>
+        </div>
+
+        <div class="profile-meta-row">
+          <div class="form-group">
+            <span class="muted" style="font-weight: 600; color: var(--text);">{{ 'Program' if is_en else 'Program' }}</span>
+            <div class="readonly-field">{{ program }}</div>
+          </div>
+          <div class="form-group">
+            <span class="muted" style="font-weight: 600; color: var(--text);">{{ 'Major' if is_en else 'Jurusan' }}</span>
+            <div class="readonly-field">{{ major }}</div>
+          </div>
+          <div class="form-group">
+            <span class="muted" style="font-weight: 600; color: var(--text);">{{ 'Batch' if is_en else 'Angkatan' }}</span>
+            <div class="readonly-field tabular-num">{{ cohort }}</div>
+          </div>
+        </div>
       </div>
-      <div class="metric-box">
-        <span class="metric-value">{{ (avg_score|string ~ '%') if avg_score is not none else '—' }}</span>
-        <span class="metric-label">{{ ui.t.prof_avg }}</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="card profile-detail-card">
-    <h2>{{ ui.t.prof_card_title }}</h2>
-
-    <div class="profile-readonly-list">
-      <form method="post" class="form-stack">
-        <input type="hidden" name="token" value="{{ session.logout_token }}">
-        <label>{{ ui.t.prof_fullname }}
-          <input name="nama" value="{{ profile_data.nama }}" maxlength="120" required autocomplete="name">
-        </label>
-        <label>{{ 'Nickname (optional)' if ui.lang == 'en' else 'Nama panggilan (opsional)' }}
-          <input name="nickname" value="{{ (user_profile.nickname if user_profile else '') or '' }}" maxlength="40" autocomplete="nickname">
-        </label>
-        <button class="btn btn-primary" type="submit">{{ 'Save changes' if ui.lang == 'en' else 'Simpan perubahan' }}</button>
-      </form>
-      <div class="profile-triple-row">
-        <label class="readonly-field">
-          <span>{{ ui.t.prof_program }}</span>
-          <input type="text" value="{{ profile_data.program }}" disabled>
-        </label>
-
-        <label class="readonly-field">
-          <span>{{ ui.t.prof_major }}</span>
-          <input type="text" value="{{ profile_data.jurusan }}" disabled>
-        </label>
-
-        <label class="readonly-field">
-          <span>{{ ui.t.prof_batch }}</span>
-          <input type="text" value="{{ profile_data.angkatan }}" disabled>
-        </label>
-      </div>
-    </div>
-  </section>
-</div>
+    </section>
+  </div>
 {% endblock %}
