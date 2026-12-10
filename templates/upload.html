@@ -112,7 +112,7 @@
       {{ ui.t.lbl_category }}
       <select name="jenis">
         {% for item in categories %}
-        <option value="{{ item }}" {% if selected_jenis == item %}selected{% endif %}>{{ item }}</option>
+        <option value="{{ item }}" {% if selected_jenis == item %}selected{% endif %}>{{ tr(item) }}</option>
         {% endfor %}
       </select>
     </label>
@@ -160,7 +160,7 @@
     </label>
     {% else %}
     <div class="questions-wrapper" data-label="{{ 'Question' if ui.lang == 'en' else 'Soal' }}">
-      <p class="muted">Maksimal 50 soal per unggahan. Pilih + Tambah soal untuk membuka pertanyaan berikutnya.</p>
+      <p class="muted">{{ tr('Maksimal 50 soal per unggahan. Pilih + Tambah soal untuk membuka pertanyaan berikutnya.') }}</p>
       {% for index in range([50, q_list|length]|max) %}
       {% set q = q_list[index] if index < q_list|length else {} %}
       <div class="question-slot">
@@ -186,13 +186,14 @@
           {% for letter in 'ABCDE' %}<option {% if q.tipe_soal == 'PG' and q.kunci_jawaban == letter %}selected{% endif %}>{{ letter }}</option>{% endfor %}
           </select>
         </label>
-        <label class="essay-key wide">{{ ui.t.lbl_ans_key }}
-          <textarea name="essay_key" rows="5">{% if q.tipe_soal == 'Essay' %}{{ q.kunci_jawaban }}{% endif %}</textarea>
-        </label>
         <label class="wide">
           {{ ui.t.lbl_question }}
           <textarea name="pertanyaan" rows="3" placeholder="{{ ui.t.ph_question }}">{{ q.pertanyaan }}</textarea>
         </label>
+        <label class="essay-key wide">{{ ui.t.lbl_ans_key }}
+          <textarea name="essay_key" rows="5">{% if q.tipe_soal == 'Essay' %}{{ q.kunci_jawaban }}{% endif %}</textarea>
+        </label>
+
 
         <div class="pg-options-box">
           <p class="pg-options-note">{{ ui.t.pg_note }}</p>

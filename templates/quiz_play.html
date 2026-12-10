@@ -1,26 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Quiz {{ matkul }} | {{ ui.brand_name }}{% endblock %}
-{% block page_title %}Quiz · {{ matkul }}{% endblock %}
+{% block title %}Quiz {{ tr(matkul) }} | {{ ui.brand_name }}{% endblock %}
+{% block page_title %}Quiz · {{ tr(matkul) }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">{% endblock %}
 
 {% block content %}
 <section class="page-header">
   <div>
-    <h1>Quiz: {{ matkul }}</h1>
-    <p class="muted">Total {{ questions|length }} soal. Jawab seluruh pertanyaan lalu tekan Kumpulkan Jawaban.</p>
+    <h1>Quiz: {{ tr(matkul) }}</h1>
+    <p class="muted">Total {{ questions|length }} {{ tr('soal. Jawab seluruh pertanyaan lalu tekan Kumpulkan Jawaban.') }}</p>
   </div>
 </section>
 
 {% if deadline_label %}
   <section class="card timer-box">
     <div class="timer-header">
-      <strong>Timer Aktif</strong>
-      <span>Batas waktu: <strong>{{ deadline_label }}</strong></span>
+      <strong>{{ tr('Timer Aktif') }}</strong>
+      <span>{{ tr('Batas waktu:') }} <strong>{{ deadline_label }}</strong></span>
     </div>
     <div class="timer-track">
       <div class="timer-bar" style="animation-duration: {{ duration_seconds }}s"></div>
     </div>
-    <p class="muted">Batas waktu tetap divalidasi oleh server saat jawaban dikumpulkan.</p>
+    <p class="muted">{{ tr('Batas waktu tetap divalidasi oleh server saat jawaban dikumpulkan.') }}</p>
   </section>
 {% endif %}
 
@@ -29,7 +29,7 @@
   <input type="hidden" name="revision" value="{{ draft.revision }}">
   {% for q in questions %}
     <article class="card question-card">
-      <p class="muted">Soal {{ loop.index }}</p>
+      <p class="muted">{{ tr('Soal') }} {{ loop.index }}</p>
       <h2 class="{{ 'multiline' if '\n' in q.pertanyaan else '' }}">{{ q.pertanyaan }}</h2>
 
       {% if q.tipe_soal == 'PG' %}
@@ -44,16 +44,16 @@
           {% endfor %}
         </div>
       {% else %}
-        <label>Jawaban Essay
-          <textarea name="jawaban_{{ q.id }}" rows="4" placeholder="Tulis jawaban Anda di sini...">{{ draft.answers.get(q.id|string, '') }}</textarea>
+        <label>{{ tr('Jawaban Essay') }}
+          <textarea name="jawaban_{{ q.id }}" rows="4" placeholder="{{ tr('Tulis jawaban Anda di sini...') }}">{{ draft.answers.get(q.id|string, '') }}</textarea>
         </label>
       {% endif %}
     </article>
   {% endfor %}
 
   <div class="actions">
-    <button class="btn btn-primary" type="submit">Kumpulkan Jawaban</button>
-    <button class="btn btn-secondary" type="submit" name="action" value="save">Simpan &amp; kembali ke beranda</button>
+    <button class="btn btn-primary" type="submit">{{ tr('Kumpulkan Jawaban') }}</button>
+    <button class="btn btn-secondary" type="submit" name="action" value="save">{{ tr('Simpan & kembali ke beranda') }}</button>
   </div>
 </form>
 {% endblock %}

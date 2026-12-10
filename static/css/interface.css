@@ -67,3 +67,42 @@ html:not([data-palette="ui-gold"]) { --hero-grad:var(--primary); }
 .question-card:has(select[name="tipe_soal"] option[value="Essay"]:checked) :is(.pg-key,.pg-options-box) { display:none; }
 .question-card:has(select[name="tipe_soal"] option[value="Essay"]:checked) .essay-key { display:grid; }
 .answer-lines { white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; }
+.flash-list .flash { padding:12px 16px; line-height:1.5; overflow-wrap:anywhere; }
+body form :is(input:not([type]),input[type="text"],input[type="number"],input[type="search"],input[type="email"],textarea) { padding-inline:12px; box-sizing:border-box; }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+@font-face { font-family:Fraunces; src:url("../fonts/Fraunces_400Regular.woff") format("woff"); font-weight:400; font-display:swap; }
+@font-face { font-family:"DM Sans"; src:url("../fonts/DMSans_400Regular.woff") format("woff"); font-weight:400; font-display:swap; }
+@font-face { font-family:"DM Sans"; src:url("../fonts/DMSans_700Bold.woff") format("woff"); font-weight:700; font-display:swap; }
+@font-face { font-family:"DM Mono"; src:url("../fonts/DMMono_400Regular.woff") format("woff"); font-weight:400; font-display:swap; }
+body { font-family:"DM Sans",Arial,sans-serif; }
+body :is(button,input,select,textarea) { font-family:inherit; }
+body :is(h1,h2,h3,.landing-title,.recent-title) { font-family:Fraunces,Georgia,serif; font-weight:400; letter-spacing:-.018em; }
+.question-card h2 { font-family:inherit; font-weight:500; }
+body :is(.badge,.recent-tag,.material-sub,.stat-value,.metric-value,.activity-date,.history-date,.code-preview),
+.question-card h2.multiline,.question-card textarea { font-family:"DM Mono",Consolas,monospace; }
+body :is(.stat-value,.metric-value,.badge,.recent-tag) { font-weight:400; }
+.card.resume { background:var(--surface); border:1px solid var(--border); }
+.card.resume .btn { background:var(--surface-subtle); border:1px solid var(--border-strong); color:var(--text); }
+.card.resume .btn:hover { background:var(--border); }
+html[data-theme="dark"] button.sidebar-logout { background:#982932; color:#fff2ef; border-color:#c44a52; }
+html[data-theme="dark"] button.sidebar-logout:hover { background:#af303c; }
+html { --control-radius:6px; }
+html[data-radius="sharp"] { --control-radius:2px; }
+body :is(.btn,.button,.pill-toggle,.sidebar-logout,button,input:not([type="radio"]):not([type="checkbox"]),select,textarea),
+.quiz-filter-grid select,.quiz-filter-grid input[type="number"],.readonly-field input { border-radius:var(--control-radius); }
+.history-date,.activity-date { display:block; color:var(--text-muted); font-size:.77rem; }
+.history-row { flex-wrap:wrap; }
+.history-date { flex-basis:100%; padding-top:8px; border-top:1px solid var(--border); }
+.activity-date { margin-top:8px; }
+.catalog-search { display:grid; grid-template-columns:minmax(10rem,2fr) minmax(8rem,1fr) minmax(10rem,1.5fr) auto; align-items:center; gap:10px; }
+.catalog-search input { width:100%; min-width:0; }
+.catalog-more { margin-top:12px; }
+.catalog-more summary { cursor:pointer; color:var(--text-muted); font-size:.9rem; width:fit-content; }
+.catalog-options { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+.catalog-options select { flex:1 1 9rem; }
+body .material-card :is(.material-sub,.uploader-name) { font-family:"DM Sans",Arial,sans-serif; letter-spacing:normal; }
+@media(max-width:820px) { .catalog-search {grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media(max-width:480px) { .catalog-search {grid-template-columns:minmax(0,1fr);} }
+body form :is(input:not([type]),input[type="text"],input[type="number"],input[type="search"],input[type="email"],textarea),
+body .readonly-field input {padding-inline:4px;}

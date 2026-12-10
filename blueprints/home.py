@@ -1,10 +1,11 @@
+from blueprints.localization import tr
 from flask import flash
 from blueprints.quiz_drafts import load_draft
 import re
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from blueprints.auth import login_required
 from courses import COURSES_BY_SEMESTER
-from supabase_client import get_supabase_client
+from supabase_client import get_supabase_client, get_profile_client
 
 home_bp = Blueprint("home", __name__)
 
@@ -56,11 +57,12 @@ def index():
         # Ambil riwayat quiz pengguna (jika tabel tersedia)
         user_quizzes = []
         try:
-            q_query = client.table("quiz_attempts").select("*").order("created_at", desc=True)
+            q_query = get_profile_client().table("quiz_completions").select("attempt_id,matkul,score,created_at", count="exact").order("created_at", desc=True)
             if user_id:
                 q_query = q_query.eq("user_id", user_id)
-            user_quizzes = q_query.execute().data or []
-            stats["quiz_selesai"] = len(user_quizzes)
+            recent = q_query.limit(3).execute()
+            user_quizzes = recent.data or []
+            stats["quiz_selesai"] = recent.count or 0
         except Exception:
             pass
 
@@ -71,7 +73,7 @@ def index():
             sub = f"{m.get('matkul', '')} · {yr}" if yr else (m.get("matkul") or "")
             combined.append({
                 "type": "Arsip",
-                "title": m.get("judul") or "Arsip Kuliah",
+                "title": m.get("judul") or tr("Arsip Kuliah"),
                 "subtitle": sub,
                 "url": m.get("file_url") or url_for("materials.list_materials", matkul=m.get("matkul", "")),
                 "is_external": bool(m.get("file_url")),
@@ -81,12 +83,12 @@ def index():
         for q in user_quizzes[:2]:
             matkul_label = q.get("matkul") or "Semua Matkul"
             kat_label = q.get("kategori") or "Semua Kategori"
-            skor = q.get("score") if q.get("score") is not None else 0
+            skor = q.get("score")
             combined.append({
                 "type": "Quiz",
-                "title": f"{matkul_label} · {kat_label}",
-                "subtitle": f"Skor: {skor}%",
-                "url": url_for("prefs.history"),
+                "title": f"{tr(matkul_label)} · {tr(kat_label)}",
+                "subtitle": (f"Score: {skor}%" if request.cookies.get("ui_lang") == "en" else f"Skor: {skor}%") if skor is not None else tr("Evaluasi mandiri"),
+                "url": url_for("quiz.result", attempt=q["attempt_id"]),
                 "is_external": False,
                 "created_at": str(q.get("created_at") or ""),
             })

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block layout_mode %}auth{% endblock %}
-{% block title %}Masuk | {{ ui.brand_name }}{% endblock %}
+{% block title %}{{ tr('Masuk') }} | {{ ui.brand_name }}{% endblock %}
 
 {% block content %}
     <section class="landing-frame">
@@ -14,10 +14,10 @@
         </div>
 
         <div class="feature-chips">
-          <span class="feature-chip">Upload Materi &amp; Soal</span>
+          <span class="feature-chip">{{ tr('Upload Materi & Soal') }}</span>
           <span class="feature-chip">Custom Quiz + Timer</span>
           <span class="feature-chip">Filter Answer Key</span>
-          <span class="feature-chip">5 palet warna</span>
+          <span class="feature-chip">{{ tr('5 palet warna') }}</span>
           <span class="feature-chip">Dark Mode &amp; ID/EN</span>
         </div>
       </div>

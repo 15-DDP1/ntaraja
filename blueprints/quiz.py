@@ -1,12 +1,14 @@
+from blueprints.localization import tr
 from blueprints.course_choice import selected_course
 from uuid import uuid4
 from blueprints.quiz_drafts import draft_table, load_draft
+from random import sample
 import re
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from blueprints.auth import login_required
 from courses import COURSES_BY_SEMESTER, get_semester_by_matkul
-from supabase_client import get_supabase_client
+from supabase_client import get_supabase_client, get_profile_client
 
 quiz_bp = Blueprint("quiz", __name__, url_prefix="/quiz")
 CATEGORIES = ["Materi", "Quiz", "UTS", "UAS"]
@@ -81,12 +83,20 @@ def _filter_questions(matkul="", kategori="", tahun="", semester="", status="all
 @quiz_bp.route("/")
 @login_required
 def setup():
+    try:
+        draft = load_draft()
+    except Exception:
+        draft = None
+        flash("Draf belum dapat dimuat.", "error")
+    if draft and request.args.get("mode") != "new":
+        return render_template("quiz_choice.html", draft=draft)
     filters = {
         "matkul": selected_course(request.args),
         "kategori": request.args.get("kategori", "").strip(),
         "tahun": request.args.get("tahun", "").strip(),
         "semester": request.args.get("semester", "").strip(),
         "status_kunci": request.args.get("status_kunci", "all").strip() or "all",
+        "jumlah": request.args.get("jumlah", ""),
         "durasi_menit": request.args.get("durasi_menit", "").strip(),
     }
     if filters["status_kunci"] not in {"all", "ada", "belum"}:
@@ -111,7 +121,7 @@ def setup():
     return render_template(
         "quiz_setup.html",
         courses_by_semester=COURSES_BY_SEMESTER,
-        categories=CATEGORIES,
+        categories=CATEGORIES, draft=draft,
         years=years,
         timer_options=TIMER_OPTIONS,
         filters=filters,
@@ -142,6 +152,15 @@ def start():
             semester=semester,
             status=status,
         )
+        count = request.form.get("jumlah", "").strip()
+        if count:
+            if not count.isascii() or not count.isdigit() or len(count) > 9 or int(count) < 1:
+                flash("Jumlah soal harus berupa bilangan bulat positif.", "error")
+                return redirect(url_for("quiz.setup", **request.form.to_dict()))
+            if int(count) > len(questions):
+                flash((f"You requested {count} questions. Only {len(questions)} match these filters." if request.cookies.get("ui_lang") == "en" else f"Anda meminta {count} soal. Hanya {len(questions)} soal tersedia untuk filter ini."), "error")
+                return redirect(url_for("quiz.setup", **request.form.to_dict()))
+            questions = sample(questions, int(count))
         if not questions:
             flash("Belum ada soal yang sesuai dengan filter.", "error")
             return redirect(url_for(
@@ -162,15 +181,25 @@ def start():
             seconds = minutes * 60
 
         now = datetime.now(timezone.utc)
-        if load_draft():
-            flash("Lanjutkan kuis aktif sebelum memulai kuis baru.", "info")
+        values = {
+            "attempt_id": str(uuid4()), "question_ids": [q["id"] for q in questions],
+            "matkul": matkul or "Semua Mata Kuliah",
+            "deadline": (now + timedelta(seconds=seconds)).isoformat() if seconds else None,
+            "answers": {}, "revision": 0,
+        }
+        previous = request.form.get("replace_attempt")
+        if previous:
+            updated = (draft_table().update(values).eq("user_id", session["user_id"])
+                       .eq("attempt_id", previous).eq("revision", request.form.get("replace_revision", type=int))
+                       .execute())
+            if not updated.data:
+                flash("Draf sudah berubah. Pilih kembali kuis yang ingin dimulai.", "error")
+                return redirect(url_for("quiz.setup"))
+        elif load_draft():
+            flash("Ada kuis aktif. Pilih lanjutkan atau mulai kuis baru.", "info")
+            return redirect(url_for("quiz.setup"))
         else:
-            draft_table().insert({
-                "user_id": session["user_id"], "attempt_id": str(uuid4()),
-                "question_ids": [q["id"] for q in questions],
-                "matkul": matkul or "Semua Mata Kuliah",
-                "deadline": (now + timedelta(seconds=seconds)).isoformat() if seconds else None,
-            }).execute()
+            draft_table().insert(dict(values, user_id=session["user_id"])).execute()
         return redirect(url_for("quiz.play"))
     except ValueError:
         flash("Durasi harus berupa angka 1 sampai 180 menit.", "error")
@@ -244,6 +273,11 @@ def submit():
         flash("Jawaban belum dapat dinilai.", "error")
         return redirect(url_for("quiz.setup"))
 
+    order = {key: i for i, key in enumerate(ids)}
+    if {q["id"] for q in questions} != set(ids):
+        flash("Sebagian soal tidak dapat dimuat. Draf masih tersimpan.", "error")
+        return redirect(url_for("quiz.setup"))
+    questions.sort(key=lambda q: order[q["id"]])
     answers = []
     correct = 0
     graded = 0
@@ -262,18 +296,27 @@ def submit():
     is_late = bool(deadline and datetime.now(timezone.utc) > deadline)
     score = round(correct / graded * 100) if graded else None
     try:
-        if not current_revision(draft_table().delete()).execute().data:
+        result = dict(results=answers, score=score, correct=correct, graded=graded, is_late=is_late)
+        closed = get_profile_client().rpc("finish_quiz", {
+            "p_user": session["user_id"], "p_attempt": draft["attempt_id"],
+            "p_revision": revision, "p_result": result,
+        }).execute()
+        if not closed.data:
             flash("Kuis sudah berubah. Periksa versi terbaru.", "error")
             return redirect(url_for("home.index"))
     except Exception:
         current_app.logger.exception("Unable to close quiz draft")
         flash("Pengumpulan gagal. Periksa draf lalu coba kembali.", "error")
         return redirect(url_for("quiz.play"))
-    return render_template(
-        "quiz_result.html",
-        results=answers,
-        score=score,
-        correct=correct,
-        graded=graded,
-        is_late=is_late,
-    )
+    return redirect(url_for("quiz.result", attempt=draft["attempt_id"]))
+
+
+@quiz_bp.route("/result/<uuid:attempt>")
+@login_required
+def result(attempt):
+    rows = (get_profile_client().table("quiz_completions").select("result")
+            .eq("user_id", session["user_id"]).eq("attempt_id", str(attempt)).limit(1).execute().data)
+    if not rows:
+        from flask import abort
+        abort(404)
+    return render_template("quiz_result.html", **rows[0]["result"])

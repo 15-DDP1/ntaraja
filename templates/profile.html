@@ -44,11 +44,11 @@
         <span class="metric-label">{{ ui.t.prof_uploads }}</span>
       </div>
       <div class="metric-box">
-        <span class="metric-value">{{ quizzes_count }}</span>
+        <span class="metric-value">{{ quizzes_count if quizzes_count is not none else '—' }}</span>
         <span class="metric-label">{{ ui.t.prof_quizzes }}</span>
       </div>
       <div class="metric-box">
-        <span class="metric-value">{{ avg_score }}%</span>
+        <span class="metric-value">{{ (avg_score|string ~ '%') if avg_score is not none else '—' }}</span>
         <span class="metric-label">{{ ui.t.prof_avg }}</span>
       </div>
     </div>
@@ -58,11 +58,16 @@
     <h2>{{ ui.t.prof_card_title }}</h2>
 
     <div class="profile-readonly-list">
-      <label class="readonly-field">
-        <span>{{ ui.t.prof_fullname }}</span>
-        <input type="text" value="{{ profile_data.nama }}" disabled>
-      </label>
-
+      <form method="post" class="form-stack">
+        <input type="hidden" name="token" value="{{ session.logout_token }}">
+        <label>{{ ui.t.prof_fullname }}
+          <input name="nama" value="{{ profile_data.nama }}" maxlength="120" required autocomplete="name">
+        </label>
+        <label>{{ 'Nickname (optional)' if ui.lang == 'en' else 'Nama panggilan (opsional)' }}
+          <input name="nickname" value="{{ (user_profile.nickname if user_profile else '') or '' }}" maxlength="40" autocomplete="nickname">
+        </label>
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if ui.lang == 'en' else 'Simpan perubahan' }}</button>
+      </form>
       <div class="profile-triple-row">
         <label class="readonly-field">
           <span>{{ ui.t.prof_program }}</span>
