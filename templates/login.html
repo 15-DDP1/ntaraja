@@ -1,24 +1,66 @@
 {% extends "base.html" %}
+{% set is_en = (ui.lang == 'en') %}
+{% set brand_title = (ui.brand_name or 'Arsipanda')|replace('ArsipAnda', 'Arsipanda') %}
+
 {% block layout_mode %}auth{% endblock %}
-{% block title %}{{ tr('Masuk') }} | {{ ui.brand_name }}{% endblock %}
+{% block title %}{{ 'Sign In' if is_en else 'Masuk' }} · {{ brand_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .feature-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .feature-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+</style>
+{% endblock %}
 
 {% block content %}
     <section class="landing-frame">
       <div>
-        <span class="hero-eyebrow">{{ ui.t.hero_badge }}</span>
-        <h1 class="landing-title">{{ ui.t.hero_title }}</h1>
-        <p class="landing-desc">{{ ui.t.hero_desc }}</p>
+        <span class="hero-eyebrow">
+          {{ 'Fasilkom UI Archive & Quiz Platform' if is_en else 'Platform Arsip & Kuis Fasilkom UI' }}
+        </span>
+
+        <h1 class="landing-title">
+          {{ 'All your course materials & practice quizzes in one place.' if is_en else 'Semua arsip materi & latihan kuis dalam satu tempat.' }}
+        </h1>
+
+        <p class="landing-desc">
+          {{ 'Access lecture materials, midterm & final archives, and practice quizzes filtered by semester, course, category, and answer key availability.' if is_en else 'Akses materi kuliah, arsip UTS/UAS, dan latihan kuis lintas angkatan lengkap dengan filter semester, mata kuliah, kategori, dan status kunci jawaban.' }}
+        </p>
 
         <div class="landing-cta-row">
-          <a href="{{ url_for('auth.sso') }}" class="btn btn-primary btn-lg">{{ ui.t.cta_sso }}</a>
+          <a href="{{ url_for('auth.sso') }}" class="btn btn-primary btn-lg">
+            {{ 'Sign in with SSO UI' if is_en else 'Masuk dengan SSO UI' }}
+          </a>
         </div>
 
         <div class="feature-chips">
-          <span class="feature-chip">{{ tr('Upload Materi & Soal') }}</span>
-          <span class="feature-chip">Custom Quiz + Timer</span>
-          <span class="feature-chip">Filter Answer Key</span>
-          <span class="feature-chip">{{ tr('5 palet warna') }}</span>
-          <span class="feature-chip">Dark Mode &amp; ID/EN</span>
+          {% if is_en %}
+            <span class="feature-chip">Materials &amp; Question Bank</span>
+            <span class="feature-chip">Custom Quiz + Timer</span>
+            <span class="feature-chip">Answer Key Filter</span>
+            <span class="feature-chip">Dark Mode &amp; ID/EN</span>
+          {% else %}
+            <span class="feature-chip">Materi &amp; Bank Soal</span>
+            <span class="feature-chip">Kuis Kustom + Timer</span>
+            <span class="feature-chip">Filter Kunci Jawaban</span>
+            <span class="feature-chip">Mode Gelap &amp; ID/EN</span>
+          {% endif %}
         </div>
       </div>
 
