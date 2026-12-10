@@ -1,10 +1,14 @@
+/* ==========================================================================
+   Arsipanda — Materials Catalog & Upload UI (Keynote / Linear Style)
+   ========================================================================== */
+
 .catalog-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .catalog-header h1 {
@@ -15,177 +19,312 @@
   margin: 0;
 }
 
-/* --- Perbaikan Tombol agar Teks Terlihat Jelas --- */
-.catalog-header .button-primary,
-.filter-panel .button-primary,
-.material-card .button-primary,
-.empty-state .button-primary,
-.form-grid .button-primary {
+/* Segmented Tabs (Upload Mode) */
+.segmented-tabs {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background: var(--primary, #4f46e5) !important;
-  color: #ffffff !important;
-  font-weight: 600;
-  font-size: 0.88rem;
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: none;
-  text-decoration: none;
-  cursor: pointer;
-  white-space: nowrap;
-  line-height: 1.2;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
-.catalog-header .button-primary:hover,
-.filter-panel .button-primary:hover,
-.material-card .button-primary:hover {
-  opacity: 0.92;
-}
-
-.catalog-header .button-secondary,
-.filter-panel .button-secondary,
-.form-grid .button-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface-subtle, #f1f5f9) !important;
-  color: var(--text, #0f172a) !important;
-  border: 1px solid var(--border, #cbd5e1) !important;
-  font-weight: 600;
-  font-size: 0.88rem;
+.segmented-tab {
   padding: 8px 16px;
-  border-radius: 999px;
-  text-decoration: none;
-  cursor: pointer;
-  white-space: nowrap;
-  line-height: 1.2;
+  border-radius: var(--control-radius);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-/* --- Panel Filter 2 Baris Rapi --- */
-.filter-panel {
+.segmented-tab:hover {
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+.segmented-tab.active {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
+}
+
+/* Upload Form Layout */
+.upload-card {
+  padding: 24px 26px;
+}
+
+.upload-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.upload-form-grid input[type="hidden"],
+.question-card input[type="hidden"] {
+  display: none !important;
+}
+
+.upload-form-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.file-field {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 22px;
-  padding: 16px 18px;
+  gap: 6px;
 }
 
-.filter-row-top {
-  display: grid;
-  grid-template-columns: 2.2fr 1.1fr 1fr 0.9fr 1fr;
-  gap: 10px;
+.file-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.file-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  transition: border-color 0.15s ease;
+}
+
+.file-box:hover {
+  border-color: var(--primary-border);
+}
+
+.file-input-clean {
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 !important;
+  box-shadow: none !important;
+  font-size: 0.86rem;
+  color: var(--text-muted) !important;
+}
+
+.file-input-clean::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.file-input-clean::file-selector-button:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary-text);
+}
+
+.file-hint,
+.file-note-warn {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.upload-check {
+  padding: 12px 14px;
+  border-radius: var(--control-radius);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.upload-actions {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* Multi-Question Pure-CSS Slots */
+.questions-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.questions-section-head {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.questions-section-head h2 {
+  margin-bottom: 4px;
+}
+
+.question-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.question-slot .slot-switch {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.filter-row-bottom {
+.slot-toggle:not(:checked) + .slot-switch {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.slot-toggle:not(:checked) + .slot-switch:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.slot-toggle:checked + .slot-switch {
+  align-self: flex-end;
+  padding: 5px 11px;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.slot-toggle:checked + .slot-switch:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.question-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.question-card-header {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-top: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
-.filter-controls-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.filter-controls-left select {
-  width: auto !important;
-  min-width: 185px;
-}
-
-.filter-controls-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: auto;
-}
-
-.filter-panel input[type="text"],
-.filter-panel select {
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--border, #dbe3ee);
-  border-radius: 10px;
-  background: var(--surface, #ffffff);
-  color: var(--text, #0f172a);
+.question-badge {
   font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary-text);
+  letter-spacing: -0.01em;
+}
+
+.question-card .wide,
+.question-card .pg-options-box {
+  grid-column: 1 / -1;
+}
+
+/* Opsi A-D simetris 2x2 */
+.pg-options-box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.pg-options-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Catalog Filter Panel & Grid */
+.filter-panel {
+  padding: 18px 20px;
+  margin-bottom: 16px;
 }
 
 .archive-count {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
+  margin-bottom: 14px;
 }
 
-/* --- Grid Kartu 3 Kolom --- */
 .material-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 
 .material-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 18px;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  padding: 20px;
+  margin-bottom: 0;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .material-card:hover {
   transform: translateY(-2px);
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-md);
 }
 
-.badges {
+.material-card .badges {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  background: var(--primary-soft, #dbeafe);
-  color: var(--primary, #1d4ed8);
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.badge-neutral {
-  background: var(--surface-subtle, #f1f5f9);
-  color: var(--text-muted, #475569);
-}
-
 .badge-key {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--warn-bg) !important;
+  color: var(--warn-text) !important;
+  border-color: transparent !important;
 }
 
 .material-card h2 {
   margin: 0 0 6px;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.4;
 }
 
 .material-sub {
-  margin: 0 0 16px;
-  font-size: 0.86rem;
-  color: var(--text-muted, #64748b);
+  margin: 0 0 18px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 .card-footer {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--border, #e2e8f0);
+  border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -193,103 +332,39 @@
 }
 
 .uploader-name {
-  font-size: 0.84rem;
-  color: var(--text-muted, #64748b);
+  font-size: 0.8rem;
+  color: var(--text-faint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .btn-preview {
-  padding: 7px 14px !important;
-  font-size: 0.82rem !important;
   flex-shrink: 0;
 }
 
-/* --- Tabs & Form Upload (Tanpa JS) --- */
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 16px;
-  border-bottom: 1px solid var(--border, #dbe3ee);
-}
-
-.tab {
-  padding: 10px 16px;
-  text-decoration: none;
-  color: var(--text-muted, #475569);
-  border-bottom: 3px solid transparent;
-  font-weight: 600;
-}
-
-.tab.active {
-  color: var(--primary, #1d4ed8);
-  border-color: var(--primary, #1d4ed8);
-  font-weight: 700;
-}
-
-.file-field {
-  grid-column: 1 / -1;
-}
-
-.file-label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-}
-
-.file-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border: 2px dashed var(--border, #cbd5e1);
-  border-radius: 12px;
-  background: var(--surface-subtle, #f8fafc);
-  padding: 14px;
-}
-
-.file-hint {
-  font-size: 0.82rem;
-  color: var(--text-muted, #64748b);
-}
-
-.pg-options-box {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  background: var(--surface-subtle, #f8fafc);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 12px;
-  padding: 14px;
-}
-
-.pg-options-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.84rem;
-  color: var(--text-muted, #475569);
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.small-note {
+  font-size: 0.78rem;
+  flex-shrink: 0;
 }
 
 .empty-state {
   text-align: center;
-  padding: 40px 24px;
+  padding: 44px 24px;
 }
 
-@media (max-width: 1024px) {
-  .filter-row-top {
-    grid-template-columns: 1fr 1fr;
-  }
-  .filter-row-top input[type="text"] {
-    grid-column: 1 / -1;
-  }
+.empty-state h3 {
+  margin-bottom: 6px;
 }
-.form-grid input[type="hidden"] {
-  display: none !important;
+
+.empty-state p {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 720px) {
+  .upload-form-grid,
+  .question-card,
+  .pg-options-box {
+    grid-template-columns: 1fr;
+  }
 }

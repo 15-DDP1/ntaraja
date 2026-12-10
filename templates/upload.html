@@ -1,79 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{{ ui.t.up_title }} | {{ ui.brand_name }}{% endblock %}
+{% set brand_title = (ui.brand_name or 'Arsipanda')|replace('ArsipAnda', 'Arsipanda') %}
+{% set is_en = (ui.lang == 'en') %}
+
+{% block title %}{{ ui.t.up_title }} · {{ brand_title }}{% endblock %}
+{% block page_title %}{{ ui.t.nav_upload }}{% endblock %}
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">
-<style>
-  form.form-grid input[type="hidden"] {
-    display: none !important;
-  }
-  .questions-wrapper {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .question-card {
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: 12px;
-    padding: 18px;
-    background: var(--surface-subtle, rgba(148, 163, 184, 0.06));
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .question-card-header {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border, #e2e8f0);
-  }
-  .question-badge {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--text, #0f172a);
-  }
-  .question-card .wide,
-  .question-card .pg-options-box {
-    grid-column: 1 / -1;
-  }
-  .btn-remove-q {
-    padding: 5px 12px;
-    font-size: 0.8rem;
-    border-radius: 8px;
-    border: 1px solid #fecaca;
-    background: rgba(239, 68, 68, 0.08);
-    color: #dc2626;
-    cursor: pointer;
-    font-weight: 600;
-  }
-  .btn-remove-q:hover {
-    background: rgba(239, 68, 68, 0.16);
-  }
-  .add-question-bar {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .btn-add-q {
-    border-style: dashed;
-  }
-  .file-note-warn {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.78rem;
-    color: var(--text-muted, #64748b);
-  }
-  @media (max-width: 720px) {
-    .question-card {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
 {% endblock %}
 
 {% from 'course_picker.html' import courses, rules %}
@@ -87,38 +19,41 @@
     <h1>{{ ui.t.up_title }}</h1>
     <p class="muted">{{ ui.t.up_subtitle }}</p>
   </div>
-  <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_back_catalog }}</a>
+  <a class="btn btn-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_back_catalog }}</a>
 </div>
 
-<nav class="tabs">
-  <a class="tab {% if mode == 'arsip' %}active{% endif %}" href="{{ url_for('materials.upload', mode='arsip', matkul=selected_matkul) }}">
+<nav class="segmented-tabs" aria-label="{{ 'Upload mode' if is_en else 'Mode unggah' }}">
+  <a class="segmented-tab {% if mode == 'arsip' %}active{% endif %}"
+     href="{{ url_for('materials.upload', mode='arsip', matkul=selected_matkul) }}">
     {{ ui.t.tab_file }}
   </a>
-  <a class="tab {% if mode == 'soal' %}active{% endif %}" href="{{ url_for('materials.upload', mode='soal', matkul=selected_matkul) }}">
+  <a class="segmented-tab {% if mode == 'soal' %}active{% endif %}"
+     href="{{ url_for('materials.upload', mode='soal', matkul=selected_matkul) }}">
     {{ ui.t.tab_bank }}
   </a>
 </nav>
 
-<section class="card">
-  <form method="post" enctype="multipart/form-data" class="form-grid">
+<section class="card upload-card">
+  <form method="post" enctype="multipart/form-data" class="upload-form-grid">
     <input type="hidden" name="mode" value="{{ mode }}">
 
     <label class="wide">
-      {{ ui.t.lbl_title }}
+      <span>{{ ui.t.lbl_title }}</span>
       <input name="judul" required maxlength="200" value="{{ fd.get('judul', '') }}" placeholder="{{ ui.t.ph_title }}">
     </label>
 
     <label>
-      {{ ui.t.lbl_category }}
+      <span>{{ ui.t.lbl_category }}</span>
       <select name="jenis">
         {% for item in categories %}
-        <option value="{{ item }}" {% if selected_jenis == item %}selected{% endif %}>{{ tr(item) }}</option>
+        {% set cat_label = ('Material' if is_en else 'Materi') if item in ['Catatan', 'Notes'] else tr(item) %}
+        <option value="{{ item }}" {% if selected_jenis == item %}selected{% endif %}>{{ cat_label }}</option>
         {% endfor %}
       </select>
     </label>
 
     <label>
-      {{ ui.t.lbl_semester }}
+      <span>{{ ui.t.lbl_semester }}</span>
       <select name="semester" required>
         <option value="">{{ ui.t.opt_choose_sem }}</option>
         {% for sem in courses_by_semester.keys() %}
@@ -128,98 +63,112 @@
     </label>
 
     <label>
-      {{ ui.t.lbl_course }}
+      <span>{{ ui.t.lbl_course }}</span>
       {{ courses(courses_by_semester, selected_matkul, ui.t.opt_choose_course, ui.t.lbl_course) }}
     </label>
 
     <label>
-      {{ ui.t.lbl_chapter }}
+      <span>{{ ui.t.lbl_chapter }}</span>
       <input name="bab" maxlength="100" value="{{ fd.get('bab', '') }}" placeholder="{{ ui.t.ph_chapter }}">
     </label>
 
-    <div class="file-field">
-      <label class="file-label">{{ ui.t.lbl_file_source }}</label>
+    <div class="file-field wide">
+      <span class="file-label">{{ ui.t.lbl_file_source }}</span>
       <div class="file-box">
-        <input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg">
+        <input class="file-input-clean" type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg">
         <span class="file-hint">
-          {{ 'Max file size:' if ui.lang == 'en' else 'Batas berkas:' }} {{ config.MAX_CONTENT_LENGTH // (1024 * 1024) }} MB.
-          {{ 'Validated by Flask server.' if ui.lang == 'en' else 'Validasi dilakukan oleh Flask.' }}
+          {{ 'Max file size:' if is_en else 'Batas berkas:' }} {{ config.MAX_CONTENT_LENGTH // (1024 * 1024) }} MB ·
+          {{ 'PDF, PPT, DOC, or images.' if is_en else 'Mendukung PDF, PPT, DOC, atau gambar.' }}
         </span>
         {% if mode == 'soal' %}
         <span class="file-note-warn">
-          {{ 'Tip: If attaching a source file, select the file last right before clicking Save & Upload.' if ui.lang == 'en' else 'Tips: Jika melampirkan file sumber, pilih filenya terakhir tepat sebelum klik Simpan & Unggah.' }}
+          {{ 'Tip: If attaching a source file, select it last right before clicking Save & Upload.' if is_en else 'Tips: Jika melampirkan file sumber, pilih filenya terakhir tepat sebelum klik Simpan & Unggah.' }}
         </span>
         {% endif %}
       </div>
     </div>
 
     {% if mode == 'arsip' %}
-    <label class="check-row wide">
+    <label class="check-row wide upload-check">
       <input type="checkbox" name="can_be_quiz" {% if fd.get('can_be_quiz') %}checked{% endif %}>
-      {{ ui.t.chk_can_quiz }}
+      <span>{{ ui.t.chk_can_quiz }}</span>
     </label>
     {% else %}
-    <div class="questions-wrapper" data-label="{{ 'Question' if ui.lang == 'en' else 'Soal' }}">
-      <p class="muted">{{ tr('Maksimal 50 soal per unggahan. Pilih + Tambah soal untuk membuka pertanyaan berikutnya.') }}</p>
+    <div class="questions-wrapper wide" data-label="{{ 'Question' if is_en else 'Soal' }}">
+      <div class="questions-section-head">
+        <h2>{{ 'Question Bank List' if is_en else 'Daftar Soal' }}</h2>
+        <p class="muted" style="margin: 0;">
+          {{ 'Up to 50 questions per upload. Click + Add question below to open the next slot.' if is_en else 'Maksimal 50 soal per unggahan. Klik + Tambah soal di bawah untuk menambah slot berikutnya.' }}
+        </p>
+      </div>
+
       {% for index in range([50, q_list|length]|max) %}
       {% set q = q_list[index] if index < q_list|length else {} %}
       <div class="question-slot">
         <input class="slot-toggle" id="slot-{{ index }}" type="checkbox" name="active_slot" value="{{ index }}" {% if index < q_list|length %}checked{% endif %}>
-        <label class="button button-secondary slot-switch" for="slot-{{ index }}"><span class="add-slot">+ {{ 'Add question' if ui.lang == 'en' else 'Tambah soal' }}</span><span class="remove-slot">{{ 'Remove question' if ui.lang == 'en' else 'Hapus soal' }} {{ loop.index }}</span></label>
-      <div class="question-card">
-        <div class="question-card-header">
-          <span class="question-badge">{{ 'Question' if ui.lang == 'en' else 'Soal' }} #{{ loop.index }}</span>
-          
+        <label class="slot-switch" for="slot-{{ index }}">
+          <span class="add-slot">+ {{ 'Add Question' if is_en else 'Tambah Soal' }} #{{ loop.index }}</span>
+          <span class="remove-slot">&times; {{ 'Remove Question' if is_en else 'Hapus Soal' }} #{{ loop.index }}</span>
+        </label>
 
+        <div class="question-card">
+          <input type="hidden" name="opsi_E" value="">
+          <div class="question-card-header">
+            <span class="question-badge">{{ 'Question' if is_en else 'Soal' }} #{{ loop.index }}</span>
+          </div>
+
+          <label>
+            <span>{{ ui.t.lbl_q_type }}</span>
+            <select name="tipe_soal">
+              <option value="PG" {% if q.tipe_soal == 'PG' %}selected{% endif %}>{{ ui.t.opt_pg }}</option>
+              <option value="Essay" {% if q.tipe_soal == 'Essay' %}selected{% endif %}>{{ ui.t.opt_essay }}</option>
+            </select>
+          </label>
+
+          <label class="pg-key">
+            <span>{{ ui.t.lbl_ans_key }}</span>
+            <select name="pg_key">
+              <option value="">—</option>
+              {% for letter in 'ABCD' %}
+              <option {% if q.tipe_soal == 'PG' and q.kunci_jawaban == letter %}selected{% endif %}>{{ letter }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="wide">
+            <span>{{ ui.t.lbl_question }}</span>
+            <textarea name="pertanyaan" rows="3" placeholder="{{ ui.t.ph_question }}">{{ q.pertanyaan }}</textarea>
+          </label>
+
+          <label class="essay-key wide">
+            <span>{{ ui.t.lbl_ans_key }}</span>
+            <textarea name="essay_key" rows="4">{% if q.tipe_soal == 'Essay' %}{{ q.kunci_jawaban }}{% endif %}</textarea>
+          </label>
+
+          <div class="pg-options-box">
+            <p class="pg-options-note">{{ 'Fill in options A–D for multiple choice.' if is_en else 'Isi pilihan jawaban A–D untuk soal Pilihan Ganda.' }}</p>
+            <label><span>{{ ui.t.lbl_opt }} A</span><textarea rows="2" name="opsi_A">{{ q.opsi_A }}</textarea></label>
+            <label><span>{{ ui.t.lbl_opt }} B</span><textarea rows="2" name="opsi_B">{{ q.opsi_B }}</textarea></label>
+            <label><span>{{ ui.t.lbl_opt }} C</span><textarea rows="2" name="opsi_C">{{ q.opsi_C }}</textarea></label>
+            <label><span>{{ ui.t.lbl_opt }} D</span><textarea rows="2" name="opsi_D">{{ q.opsi_D }}</textarea></label>
+          </div>
+
+          <label class="wide">
+            <span>{{ ui.t.lbl_explanation }}</span>
+            <textarea name="pembahasan" rows="3" placeholder="{{ ui.t.ph_explanation }}">{{ q.pembahasan }}</textarea>
+          </label>
         </div>
-
-        <label>
-          {{ ui.t.lbl_q_type }}
-          <select name="tipe_soal">
-            <option value="PG" {% if q.tipe_soal == 'PG' %}selected{% endif %}>{{ ui.t.opt_pg }}</option>
-            <option value="Essay" {% if q.tipe_soal == 'Essay' %}selected{% endif %}>{{ ui.t.opt_essay }}</option>
-          </select>
-        </label>
-
-        <label class="pg-key">{{ ui.t.lbl_ans_key }}
-          <select name="pg_key"><option value="">—</option>
-          {% for letter in 'ABCDE' %}<option {% if q.tipe_soal == 'PG' and q.kunci_jawaban == letter %}selected{% endif %}>{{ letter }}</option>{% endfor %}
-          </select>
-        </label>
-        <label class="wide">
-          {{ ui.t.lbl_question }}
-          <textarea name="pertanyaan" rows="3" placeholder="{{ ui.t.ph_question }}">{{ q.pertanyaan }}</textarea>
-        </label>
-        <label class="essay-key wide">{{ ui.t.lbl_ans_key }}
-          <textarea name="essay_key" rows="5">{% if q.tipe_soal == 'Essay' %}{{ q.kunci_jawaban }}{% endif %}</textarea>
-        </label>
-
-
-        <div class="pg-options-box">
-          <p class="pg-options-note">{{ ui.t.pg_note }}</p>
-          <label>{{ ui.t.lbl_opt }} A<textarea rows="2" name="opsi_A">{{ q.opsi_A }}</textarea></label>
-          <label>{{ ui.t.lbl_opt }} B<textarea rows="2" name="opsi_B">{{ q.opsi_B }}</textarea></label>
-          <label>{{ ui.t.lbl_opt }} C<textarea rows="2" name="opsi_C">{{ q.opsi_C }}</textarea></label>
-          <label>{{ ui.t.lbl_opt }} D<textarea rows="2" name="opsi_D">{{ q.opsi_D }}</textarea></label>
-          <label>{{ ui.t.lbl_opt }} E<textarea rows="2" name="opsi_E">{{ q.opsi_E }}</textarea></label>
-        </div>
-
-        <label class="wide">
-          {{ ui.t.lbl_explanation }}
-          <textarea name="pembahasan" rows="3" placeholder="{{ ui.t.ph_explanation }}">{{ q.pembahasan }}</textarea>
-        </label>
-      </div>
       </div>
       {% endfor %}
     </div>
     <input type="hidden" name="slot_editor" value="1">
     {% endif %}
 
-    <div class="wide actions">
-      <button class="button button-primary" type="submit" name="action" value="save">
+    <div class="wide actions upload-actions">
+      <button class="btn btn-primary" type="submit" name="action" value="save">
         {{ ui.t.btn_save_upload }}
       </button>
-      <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_cancel }}</a>
+      <a class="btn btn-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_cancel }}</a>
     </div>
   </form>
 </section>

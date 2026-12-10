@@ -1,19 +1,25 @@
 {% extends "base.html" %}
-{% block title %}{{ ui.t.nav_materials }} — {{ ui.brand_name }}{% endblock %}
+{% set brand_title = (ui.brand_name or 'Arsipanda')|replace('ArsipAnda', 'Arsipanda') %}
+{% set is_en = (ui.lang == 'en') %}
+
+{% block title %}{{ ui.t.nav_materials }} · {{ brand_title }}{% endblock %}
+{% block page_title %}{{ ui.t.nav_materials }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/materials.css') }}">{% endblock %}
 
 {% from 'course_picker.html' import courses, rules %}
 {% block content %}
 {{ rules(courses_by_semester) }}
+
 <div class="catalog-header">
   <div>
     <h1>{{ ui.t.mat_title }}</h1>
     <p class="muted">{{ ui.t.mat_subtitle }}</p>
   </div>
-  <a class="button button-primary" href="{{ url_for('materials.upload') }}">{{ ui.t.home_cta_upload }}</a>
+  <a class="btn btn-primary" href="{{ url_for('materials.upload') }}">{{ ui.t.home_cta_upload }}</a>
 </div>
 
 <form method="get" class="card filter-panel">
+  <input type="hidden" name="tahun" value="">
   <div class="catalog-search">
     <input type="search" name="q" value="{{ filters.q }}" aria-label="{{ ui.t.mat_search_ph }}" placeholder="{{ ui.t.mat_search_ph }}">
     <select aria-label="Semester" name="semester">
@@ -23,53 +29,64 @@
       {% endfor %}
     </select>
     {{ courses(courses_by_semester, filters.matkul, ui.t.all_courses, ui.t.lbl_course) }}
-    <button class="button button-primary" type="submit">{{ ui.t.btn_apply }}</button>
+    <button class="btn btn-primary" type="submit">{{ ui.t.btn_apply }}</button>
   </div>
-  <details class="catalog-more">
-    <summary>{{ 'More filters' if ui.lang == 'en' else 'Filter lainnya' }}{% if filters.kategori or filters.tahun or filters.answer_key or filters.sort != 'newest' %} · {{ 'active' if ui.lang == 'en' else 'aktif' }}{% endif %}</summary>
+
+  <details class="catalog-more" {% if filters.kategori or filters.answer_key or filters.sort != 'newest' %}open{% endif %}>
+    <summary>
+      {{ 'More filters' if is_en else 'Filter lainnya' }}
+      {% if filters.kategori or filters.answer_key or filters.sort != 'newest' %}
+        · {{ 'active' if is_en else 'aktif' }}
+      {% endif %}
+    </summary>
     <div class="catalog-options">
-    <select aria-label="{{ tr('Kategori') }}" name="kategori">
-      <option value="">{{ ui.t.all_categories }}</option>
-      {% for category in categories %}
-      <option value="{{ category }}" {% if filters.kategori == category %}selected{% endif %}>{{ tr(category) }}</option>
-      {% endfor %}
-    </select>
-    <select aria-label="{{ tr('Tahun') }}" name="tahun">
-      <option value="">{{ ui.t.all_years }}</option>
-      {% for yr in available_years %}
-      <option value="{{ yr }}" {% if filters.tahun == yr %}selected{% endif %}>{{ yr }}</option>
-      {% endfor %}
-    </select>
-    <select aria-label="{{ tr('Kunci jawaban') }}" name="answer_key">
+      <select aria-label="{{ tr('Kategori') }}" name="kategori">
+        <option value="">{{ ui.t.all_categories }}</option>
+        {% for category in categories %}
+        {% set cat_label = ('Material' if is_en else 'Materi') if category in ['Catatan', 'Notes'] else tr(category) %}
+        <option value="{{ category }}" {% if filters.kategori == category %}selected{% endif %}>{{ cat_label }}</option>
+        {% endfor %}
+      </select>
+
+      <select aria-label="{{ tr('Kunci jawaban') }}" name="answer_key">
         <option value="" {% if not filters.answer_key %}selected{% endif %}>{{ ui.t.status_key_all }}</option>
         <option value="yes" {% if filters.answer_key == 'yes' %}selected{% endif %}>{{ ui.t.status_key_yes }}</option>
         <option value="no" {% if filters.answer_key == 'no' %}selected{% endif %}>{{ ui.t.status_key_no }}</option>
       </select>
-    <select aria-label="{{ tr('Urutan') }}" name="sort">
+
+      <select aria-label="{{ tr('Urutan') }}" name="sort">
         <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>{{ ui.t.sort_newest }}</option>
         <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>{{ ui.t.sort_oldest }}</option>
         <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>{{ ui.t.sort_title }}</option>
       </select>
-    <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_reset }}</a>
+
+      <a class="btn btn-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_reset }}</a>
     </div>
   </details>
 </form>
 
-<p class="archive-count">{{ materials|length }} {{ ui.t.archive_unit }}</p>
+<p class="archive-count tabular-num">{{ materials|length }} {{ ui.t.archive_unit }}</p>
+
 {% if materials %}
 <div class="material-grid">
   {% for item in materials %}
   <article class="card material-card">
     <div class="card-body">
-      {% set category = item.kategori and item.kategori != filters.kategori %}
-      {% set semester = item.semester and item.semester|string != filters.semester %}
-      {% set year = item.display_year and item.display_year|string != filters.tahun %}
-      {% set key = item.has_answer_key and filters.answer_key != 'yes' %}
-      {% if category or semester or year or key %}
+      {% set show_cat = item.kategori and item.kategori != filters.kategori %}
+      {% set show_sem = item.semester and item.semester|string != filters.semester %}
+      {% set show_key = item.has_answer_key and filters.answer_key != 'yes' %}
+      {% if show_cat or show_sem or show_key %}
       <div class="badges">
-        {% if category %}<span class="badge">{{ tr(item.kategori) }}</span>{% endif %}
-        {% if semester or year %}<span class="badge badge-neutral">{% if semester %}Sem {{ item.semester }}{% endif %}{% if semester and year %} · {% endif %}{% if year %}{{ item.display_year }}{% endif %}</span>{% endif %}
-        {% if key %}<span class="badge badge-key">{{ ui.t.badge_has_key }}</span>{% endif %}
+        {% if show_cat %}
+          {% set item_cat = ('Material' if is_en else 'Materi') if item.kategori in ['Catatan', 'Notes'] else tr(item.kategori) %}
+          <span class="badge">{{ item_cat }}</span>
+        {% endif %}
+        {% if show_sem %}
+          <span class="badge badge-neutral">Semester {{ item.semester }}</span>
+        {% endif %}
+        {% if show_key %}
+          <span class="badge badge-key">{{ ui.t.badge_has_key }}</span>
+        {% endif %}
       </div>
       {% endif %}
       <h2>{{ item.judul }}</h2>
@@ -77,9 +94,13 @@
     </div>
 
     <div class="card-footer">
-      <span class="uploader-name">{{ item.uploader_name or ('Unknown uploader' if ui.lang == 'en' else 'Pengunggah tidak tercatat') }}{% set age = item.created_at|relative_upload(ui.lang) %}{% if age %} · <time datetime="{{ item.created_at }}" title="{{ item.created_at|action_date(ui.lang) }}">{{ age }}</time>{% endif %}</span>
+      <span class="uploader-name">
+        {{ item.uploader_name or ('Unknown uploader' if is_en else 'Pengunggah tidak tercatat') }}
+        {% set age = item.created_at|relative_upload(ui.lang) %}
+        {% if age %} · <time datetime="{{ item.created_at }}" title="{{ item.created_at|action_date(ui.lang) }}">{{ age }}</time>{% endif %}
+      </span>
       {% if item.file_url %}
-      <a class="button button-primary btn-preview" href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-primary btn-sm btn-preview" href="{{ item.file_url }}" target="_blank" rel="noopener noreferrer">
         {{ ui.t.btn_preview }}
       </a>
       {% else %}
@@ -93,7 +114,7 @@
 <section class="card empty-state">
   <h3>{{ ui.t.empty_mat_title }}</h3>
   <p class="muted">{{ ui.t.empty_mat_desc }}</p>
-  <a class="button button-primary" href="{{ url_for('materials.upload') }}">{{ ui.t.btn_upload_archive }}</a>
+  <a class="btn btn-primary" href="{{ url_for('materials.upload') }}">{{ ui.t.btn_upload_archive }}</a>
 </section>
 {% endif %}
-{% endblock %}
+{% endblock %}  
