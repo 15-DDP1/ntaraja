@@ -441,26 +441,24 @@ def profile():
         token = session.get("logout_token")
         if not token or not secrets.compare_digest(token, request.form.get("token", "")):
             abort(400)
-        name = request.form.get("nama", "").strip()
         nickname = request.form.get("nickname", "").strip()
-        if not name or len(name) > 120 or len(nickname) > 40:
-            flash("Periksa panjang nama lengkap dan nama panggilan.", "error")
+        if "nickname" not in request.form or len(nickname) > 40:
+            flash("Nama panggilan maksimal 40 karakter.", "error")
         else:
             from supabase_client import get_profile_client
             try:
                 saved = (get_profile_client().table("users")
-                         .update({"nama": name, "nickname": nickname or None})
+                         .update({"nickname": nickname or None})
                          .eq("id", user_id).execute())
                 if not saved.data:
                     raise ValueError("Profile missing")
-                session["display_name"] = name
                 flash("Profil berhasil disimpan.", "success")
             except Exception:
                 current_app.logger.exception("Profile update failed")
                 flash("Profil belum tersimpan. Periksa konfigurasi Supabase.", "error")
         return redirect(url_for("prefs.profile"))
     user_profile = None
-    uploads_count = 0
+    uploads_count = None
     try:
         from supabase_client import get_profile_client, get_supabase_client
 
@@ -477,18 +475,14 @@ def profile():
         if rows:
             user_profile = rows[0]
 
-        mat_rows = (
-            get_supabase_client()
-            .table("materials")
-            .select("id")
-            .eq("uploaded_by", user_id)
-            .execute()
-            .data
-            or []
-        )
-        uploads_count = len(mat_rows)
     except Exception:
-        current_app.logger.debug("Profile lookup skipped or unavailable")
+        current_app.logger.exception("Profile lookup failed")
+    try:
+        uploads_count = (get_profile_client().table("materials").select("id", count="exact")
+                         .eq("uploaded_by", user_id).limit(1).execute().count)
+    except Exception:
+        current_app.logger.exception("Upload count failed")
+        flash("Could not load your upload count." if request.cookies.get("ui_lang") == "en" else "Jumlah unggahan belum dapat dimuat.", "error")
 
     quizzes_count = avg_score = None
     try:
@@ -549,7 +543,7 @@ def history():
             continue
         try:
             if kind == "arsip":
-                query = get_supabase_client().table("materials").select("*").eq("uploaded_by", session["user_id"])
+                query = get_profile_client().table("materials").select("id,judul,matkul,kategori,file_url,created_at").eq("uploaded_by", session["user_id"])
                 tie = "id"
             else:
                 query = (get_profile_client().table("quiz_completions")

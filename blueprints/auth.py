@@ -233,6 +233,8 @@ def callback():
 @auth_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+    if session.get("cas_destination") != "auth.profile":
+        return redirect(url_for("prefs.profile"))
     if request.method == "POST":
         jurusan = request.form.get("jurusan", "").strip()
         angkatan_raw = request.form.get("angkatan", "").strip()
@@ -249,7 +251,7 @@ def profile():
             return redirect(url_for("auth.profile"))
         try:
             client = get_profile_client()
-            client.table("users").upsert({
+            client.table("users").insert({
                 "id": session["user_id"], "nama": nama or session["username"],
                 "jurusan": jurusan, "angkatan": int(angkatan_raw), "nickname": nickname or None,
             }).execute()
