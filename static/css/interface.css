@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Arsipanda — Unified Keynote / Linear UI Layer
+   Arsipanda — Unified Keynote / Linear UI Layer (Final Full Code)
    Dimuat paling akhir untuk menyatukan seluruh halaman (style, materials, quiz)
    sekaligus mempertahankan fitur pure-CSS (multi-slot soal & filter katalog).
    ========================================================================== */
@@ -57,7 +57,7 @@ html[data-theme="dark"] {
   --warn-text: #fbbf24;
 }
 
-/* ---------- 2. 5 PALET WARNA (PRESISI & KONTRASTINGGI) ---------- */
+/* ---------- 2. 5 PALET WARNA ---------- */
 :root,
 html[data-palette="indigo"] {
   --primary: #4f46e5;
@@ -287,17 +287,6 @@ h3 {
   letter-spacing: -0.025em;
 }
 
-.brand-pill {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  color: var(--primary-text);
-  border: 1px solid var(--primary-border);
-}
-
 /* ---------- 6. SIDEBAR & TOPBAR (KEYNOTE / LINEAR SHELL) ---------- */
 .sidebar {
   width: 256px;
@@ -405,7 +394,6 @@ h3 {
   border-color: var(--border-strong);
 }
 
-/* Avatar: selalu kontras & rapi di Light/Dark & semua 5 palet */
 .user-avatar {
   width: 34px;
   height: 34px;
@@ -432,7 +420,6 @@ h3 {
   color: var(--text-muted);
 }
 
-/* Tombol Keluar elegan, tidak mencolok norak */
 button.sidebar-logout {
   width: 100%;
   padding: 8px 12px;
@@ -451,7 +438,7 @@ button.sidebar-logout:hover {
   border-color: rgba(239, 68, 68, 0.45) !important;
 }
 
-/* ---------- 7. TOPBAR CONTROLS (UKURAN EN/ID & TEMA KEMBAR PERSIS) ---------- */
+/* ---------- 7. TOPBAR CONTROLS ---------- */
 .header-controls {
   display: inline-flex;
   align-items: center;
@@ -509,7 +496,6 @@ button.sidebar-logout:hover {
   flex-shrink: 0;
 }
 
-/* Hover popover palet warna dengan jembatan transparan agar tidak berkedip */
 .theme-control .palette-dots,
 .theme-control .palette-popover {
   position: absolute;
@@ -592,8 +578,7 @@ button.sidebar-logout:hover {
   border: 1px solid var(--border);
 }
 
-.hero-card h1,
-.landing-title {
+.hero-card h1 {
   color: var(--text);
   background: none;
   -webkit-text-fill-color: unset;
@@ -878,6 +863,30 @@ body :is(input, select, textarea):focus {
   box-shadow: 0 0 0 3px var(--ring) !important;
 }
 
+html body input.file-input-clean[type="file"] {
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 !important;
+  box-shadow: none !important;
+}
+
+label.check-row,
+label.upload-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+label.check-row input[type="checkbox"],
+label.upload-check input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+
 html body form select:not([multiple]) {
   appearance: none;
   padding-inline: 13px 38px !important;
@@ -887,6 +896,10 @@ html body form select:not([multiple]) {
   min-width: 0;
   max-width: 100%;
   text-overflow: ellipsis;
+}
+
+.quiz-filter-grid .timer-split {
+  grid-template-columns: 1fr 1fr;
 }
 
 .btn,
@@ -927,6 +940,11 @@ html body form select:not([multiple]) {
 .btn-sm {
   padding: 7px 13px;
   font-size: 0.82rem;
+}
+
+.btn-lg {
+  padding: 11px 22px;
+  font-size: 0.92rem;
 }
 
 .badge {
@@ -979,7 +997,7 @@ html body form select:not([multiple]) {
   padding: 16px 32px;
 }
 
-/* ---------- 11. KATALOG, QUIZ & FITUR PURE-CSS MULTI-SOAL (WAJIB DIPERTAHANKAN) ---------- */
+/* ---------- 11. KATALOG, QUIZ & FITUR PURE-CSS MULTI-SOAL ---------- */
 .catalog-search {
   display: grid;
   grid-template-columns: minmax(10rem, 2fr) minmax(8rem, 1fr) minmax(10rem, 1.5fr) auto;
@@ -1107,7 +1125,142 @@ html body form select:not([multiple]) {
   white-space: nowrap;
 }
 
-/* ---------- 12. RESPONSIVE ---------- */
+/* ---------- 12. LANDING & AUTH (1-FRAME 2 KOLOM) ---------- */
+.landing-header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.landing-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.landing-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 28px 56px;
+}
+
+.landing-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 48px;
+  align-items: center;
+  min-height: calc(100vh - 150px);
+}
+
+.landing-frame > * {
+  min-width: 0;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.landing-title {
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.landing-desc {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  margin-bottom: 26px;
+  max-width: 520px;
+}
+
+.landing-cta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.landing-highlights {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+
+.landing-highlight-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.landing-highlight-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--primary-text);
+  flex-shrink: 0;
+}
+
+.illustration-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-md);
+}
+
+.illustration-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.auth-wrapper {
+  min-height: calc(100vh - 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-card-centered {
+  max-width: 490px;
+  margin: 24px auto;
+}
+
+/* ---------- 13. RESPONSIVE ---------- */
 @media (max-width: 960px) {
   .stats-strip,
   .home-grid,
@@ -1133,6 +1286,15 @@ html body form select:not([multiple]) {
   .site-footer {
     padding: 14px 16px;
   }
+  .landing-header-inner,
+  .landing-main {
+    padding-inline: 16px;
+  }
+  .landing-frame {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 28px;
+  }
 }
 
 @media (max-width: 820px) {
@@ -1150,33 +1312,4 @@ html body form select:not([multiple]) {
   .catalog-search {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* Fix checkbox sejajar kiri, input file tanpa border dobel, & lebar timer custom */
-label.check-row,
-label.upload-check {
-  display: flex !important;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-label.check-row input[type="checkbox"],
-label.upload-check input[type="checkbox"] {
-  width: 16px !important;
-  height: 16px;
-  margin: 0;
-  flex-shrink: 0;
-  accent-color: var(--primary);
-}
-
-html body input.file-input-clean[type="file"] {
-  background: transparent !important;
-  border: none !important;
-  padding: 2px 0 !important;
-  box-shadow: none !important;
-}
-
-.quiz-filter-grid .timer-split {
-  grid-template-columns: 1fr 1fr;
 }
