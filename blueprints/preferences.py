@@ -15,7 +15,7 @@ prefs_bp = Blueprint("prefs", __name__)
 
 PALETTES = {
     "indigo": {"label": "Fasilkom Indigo", "swatch": "#4f46e5", "accent": "#0ea5e9"},
-    "ui-gold": {"label": "UI Navy & Gold", "swatch": "#1e3a8a", "accent": "#d97706"},
+    "ui-gold": {"label": "Deep Blue & Teal", "swatch": "#203f79", "accent": "#08746d"},
     "emerald": {"label": "Emerald Scholar", "swatch": "#059669", "accent": "#0d9488"},
     "sunset": {"label": "Sunset Amber", "swatch": "#ea580c", "accent": "#db2777"},
     "mono": {"label": "Minimal Slate", "swatch": "#18181b", "accent": "#52525b"},
@@ -160,7 +160,7 @@ TEXTS = {
         "ph_ans_key": "Contoh: A (untuk PG) atau jawaban singkat",
         "lbl_question": "Pertanyaan",
         "ph_question": "Tulis pertanyaan soal di sini...",
-        "pg_note": "Isi Opsi A–D di bawah ini jika memilih jenis soal PG (kosongkan jika memilih Essay):",
+        "pg_note": "Isi Opsi A–E di bawah ini jika memilih jenis soal PG (kosongkan jika memilih Essay):",
         "lbl_opt": "Opsi",
         "lbl_explanation": "Pembahasan (opsional)",
         "ph_explanation": "Tulis penjelasan atau langkah jawaban...",
@@ -289,7 +289,7 @@ TEXTS = {
         "ph_ans_key": "Example: A (for MCQ) or short answer",
         "lbl_question": "Question",
         "ph_question": "Write the question text here...",
-        "pg_note": "Fill in Options A–D below if you selected MCQ (leave blank for Essay):",
+        "pg_note": "Fill in Options A–E below if you selected MCQ (leave blank for Essay):",
         "lbl_opt": "Option",
         "lbl_explanation": "Explanation (optional)",
         "ph_explanation": "Write the solution steps or explanation...",

@@ -76,7 +76,9 @@
 </style>
 {% endblock %}
 
+{% from 'course_picker.html' import courses, rules %}
 {% block content %}
+{{ rules(courses_by_semester) }}
 {% set fd = form_data if form_data is defined and form_data else {} %}
 {% set q_list = questions_draft if questions_draft is defined and questions_draft else [{'tipe_soal': 'PG', 'kunci_jawaban': '', 'pertanyaan': '', 'opsi_A': '', 'opsi_B': '', 'opsi_C': '', 'opsi_D': '', 'pembahasan': ''}] %}
 
@@ -127,16 +129,7 @@
 
     <label>
       {{ ui.t.lbl_course }}
-      <select name="matkul" required>
-        <option value="">{{ ui.t.opt_choose_course }}</option>
-        {% for sem, courses in courses_by_semester.items() %}
-        <optgroup label="Semester {{ sem }}">
-          {% for course in courses %}
-          <option value="{{ course }}" {% if selected_matkul == course %}selected{% endif %}>{{ course }}</option>
-          {% endfor %}
-        </optgroup>
-        {% endfor %}
-      </select>
+      {{ courses(courses_by_semester, selected_matkul, ui.t.opt_choose_course, ui.t.lbl_course) }}
     </label>
 
     <label>
@@ -166,16 +159,18 @@
       {{ ui.t.chk_can_quiz }}
     </label>
     {% else %}
-    <div class="questions-wrapper">
-      {% for q in q_list %}
+    <div class="questions-wrapper" data-label="{{ 'Question' if ui.lang == 'en' else 'Soal' }}">
+      <p class="muted">Maksimal 50 soal per unggahan. Pilih + Tambah soal untuk membuka pertanyaan berikutnya.</p>
+      {% for index in range([50, q_list|length]|max) %}
+      {% set q = q_list[index] if index < q_list|length else {} %}
+      <div class="question-slot">
+        <input class="slot-toggle" id="slot-{{ index }}" type="checkbox" name="active_slot" value="{{ index }}" {% if index < q_list|length %}checked{% endif %}>
+        <label class="button button-secondary slot-switch" for="slot-{{ index }}"><span class="add-slot">+ {{ 'Add question' if ui.lang == 'en' else 'Tambah soal' }}</span><span class="remove-slot">{{ 'Remove question' if ui.lang == 'en' else 'Hapus soal' }} {{ loop.index }}</span></label>
       <div class="question-card">
         <div class="question-card-header">
           <span class="question-badge">{{ 'Question' if ui.lang == 'en' else 'Soal' }} #{{ loop.index }}</span>
-          {% if q_list|length > 1 %}
-          <button type="submit" name="action" value="remove_{{ loop.index0 }}" class="btn-remove-q" formnovalidate>
-            {{ 'Remove Question' if ui.lang == 'en' else 'Hapus Soal' }}
-          </button>
-          {% endif %}
+          
+
         </div>
 
         <label>
@@ -186,22 +181,26 @@
           </select>
         </label>
 
-        <label>
-          {{ ui.t.lbl_ans_key }}
-          <input name="kunci_jawaban" value="{{ q.kunci_jawaban }}" placeholder="{{ ui.t.ph_ans_key }}">
+        <label class="pg-key">{{ ui.t.lbl_ans_key }}
+          <select name="pg_key"><option value="">—</option>
+          {% for letter in 'ABCDE' %}<option {% if q.tipe_soal == 'PG' and q.kunci_jawaban == letter %}selected{% endif %}>{{ letter }}</option>{% endfor %}
+          </select>
         </label>
-
+        <label class="essay-key wide">{{ ui.t.lbl_ans_key }}
+          <textarea name="essay_key" rows="5">{% if q.tipe_soal == 'Essay' %}{{ q.kunci_jawaban }}{% endif %}</textarea>
+        </label>
         <label class="wide">
           {{ ui.t.lbl_question }}
-          <textarea name="pertanyaan" rows="3" required placeholder="{{ ui.t.ph_question }}">{{ q.pertanyaan }}</textarea>
+          <textarea name="pertanyaan" rows="3" placeholder="{{ ui.t.ph_question }}">{{ q.pertanyaan }}</textarea>
         </label>
 
         <div class="pg-options-box">
           <p class="pg-options-note">{{ ui.t.pg_note }}</p>
-          <label>{{ ui.t.lbl_opt }} A<input name="opsi_A" value="{{ q.opsi_A }}"></label>
-          <label>{{ ui.t.lbl_opt }} B<input name="opsi_B" value="{{ q.opsi_B }}"></label>
-          <label>{{ ui.t.lbl_opt }} C<input name="opsi_C" value="{{ q.opsi_C }}"></label>
-          <label>{{ ui.t.lbl_opt }} D<input name="opsi_D" value="{{ q.opsi_D }}"></label>
+          <label>{{ ui.t.lbl_opt }} A<textarea rows="2" name="opsi_A">{{ q.opsi_A }}</textarea></label>
+          <label>{{ ui.t.lbl_opt }} B<textarea rows="2" name="opsi_B">{{ q.opsi_B }}</textarea></label>
+          <label>{{ ui.t.lbl_opt }} C<textarea rows="2" name="opsi_C">{{ q.opsi_C }}</textarea></label>
+          <label>{{ ui.t.lbl_opt }} D<textarea rows="2" name="opsi_D">{{ q.opsi_D }}</textarea></label>
+          <label>{{ ui.t.lbl_opt }} E<textarea rows="2" name="opsi_E">{{ q.opsi_E }}</textarea></label>
         </div>
 
         <label class="wide">
@@ -209,27 +208,15 @@
           <textarea name="pembahasan" rows="3" placeholder="{{ ui.t.ph_explanation }}">{{ q.pembahasan }}</textarea>
         </label>
       </div>
+      </div>
       {% endfor %}
     </div>
-
-    <div class="add-question-bar">
-      <button type="submit" name="action" value="add_question" class="button button-secondary btn-add-q" formnovalidate>
-        {{ '+ Add Another Question' if ui.lang == 'en' else '+ Tambah Soal Lagi' }}
-      </button>
-      <span class="muted">
-        {{ 'Total questions ready to upload:' if ui.lang == 'en' else 'Total soal siap diunggah:' }}
-        <strong>{{ q_list|length }}</strong>
-      </span>
-    </div>
+    <input type="hidden" name="slot_editor" value="1">
     {% endif %}
 
     <div class="wide actions">
       <button class="button button-primary" type="submit" name="action" value="save">
-        {% if mode == 'soal' %}
-          {{ ui.t.btn_save_upload }} ({{ q_list|length }} {{ 'Questions' if ui.lang == 'en' else 'Soal' }})
-        {% else %}
-          {{ ui.t.btn_save_upload }}
-        {% endif %}
+        {{ ui.t.btn_save_upload }}
       </button>
       <a class="button button-secondary" href="{{ url_for('materials.list_materials') }}">{{ ui.t.btn_cancel }}</a>
     </div>

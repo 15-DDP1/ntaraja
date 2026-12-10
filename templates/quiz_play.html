@@ -25,21 +25,19 @@
 {% endif %}
 
 <form method="post" action="{{ url_for('quiz.submit') }}" class="form-stack">
+  <input type="hidden" name="attempt_id" value="{{ draft.attempt_id }}">
+  <input type="hidden" name="revision" value="{{ draft.revision }}">
   {% for q in questions %}
     <article class="card question-card">
-      <div class="badges">
-        <span class="badge">Soal {{ loop.index }}</span>
-        <span class="badge badge-semester">{{ q.tipe_soal }}</span>
-        {% if q.bab %}<span class="badge badge-semester">{{ q.bab }}</span>{% endif %}
-      </div>
-      <h2>{{ q.pertanyaan }}</h2>
+      <p class="muted">Soal {{ loop.index }}</p>
+      <h2 class="{{ 'multiline' if '\n' in q.pertanyaan else '' }}">{{ q.pertanyaan }}</h2>
 
       {% if q.tipe_soal == 'PG' %}
         <div class="option-list">
-          {% for letter in ['A', 'B', 'C', 'D'] %}
+          {% for letter in 'ABCDE' %}
             {% if q.opsi_pg and q.opsi_pg.get(letter) %}
               <label class="option">
-                <input type="radio" name="jawaban_{{ q.id }}" value="{{ letter }}">
+                <input type="radio" name="jawaban_{{ q.id }}" value="{{ letter }}" {% if draft.answers.get(q.id|string) == letter %}checked{% endif %}>
                 <span><strong>{{ letter }}.</strong> {{ q.opsi_pg.get(letter) }}</span>
               </label>
             {% endif %}
@@ -47,7 +45,7 @@
         </div>
       {% else %}
         <label>Jawaban Essay
-          <textarea name="jawaban_{{ q.id }}" rows="4" placeholder="Tulis jawaban Anda di sini..."></textarea>
+          <textarea name="jawaban_{{ q.id }}" rows="4" placeholder="Tulis jawaban Anda di sini...">{{ draft.answers.get(q.id|string, '') }}</textarea>
         </label>
       {% endif %}
     </article>
@@ -55,7 +53,7 @@
 
   <div class="actions">
     <button class="btn btn-primary" type="submit">Kumpulkan Jawaban</button>
-    <a class="btn btn-secondary" href="{{ url_for('quiz.setup') }}">Batalkan</a>
+    <button class="btn btn-secondary" type="submit" name="action" value="save">Simpan &amp; kembali ke beranda</button>
   </div>
 </form>
 {% endblock %}

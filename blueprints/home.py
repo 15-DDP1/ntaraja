@@ -1,3 +1,5 @@
+from flask import flash
+from blueprints.quiz_drafts import load_draft
 import re
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from blueprints.auth import login_required
@@ -94,8 +96,13 @@ def index():
     except Exception:
         pass
 
+    try:
+        draft = load_draft()
+    except Exception:
+        draft = None
+        flash("Draf kuis belum dapat dimuat.", "error")
     return render_template(
-        "home.html",
+        "home.html", draft=draft,
         menu=menu,
         semester=semester,
         courses=courses,

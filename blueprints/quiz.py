@@ -1,3 +1,6 @@
+from blueprints.course_choice import selected_course
+from uuid import uuid4
+from blueprints.quiz_drafts import draft_table, load_draft
 import re
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
@@ -15,13 +18,6 @@ TIMER_OPTIONS = [
     ("30", "30 Menit"),
     ("60", "60 Menit"),
 ]
-
-
-def _parse_deadline():
-    value = session.get("quiz_deadline")
-    if not value:
-        return None
-    return datetime.fromisoformat(value)
 
 
 def _extract_year(item):
@@ -86,7 +82,7 @@ def _filter_questions(matkul="", kategori="", tahun="", semester="", status="all
 @login_required
 def setup():
     filters = {
-        "matkul": request.args.get("matkul", "").strip(),
+        "matkul": selected_course(request.args),
         "kategori": request.args.get("kategori", "").strip(),
         "tahun": request.args.get("tahun", "").strip(),
         "semester": request.args.get("semester", "").strip(),
@@ -128,7 +124,7 @@ def setup():
 @quiz_bp.route("/start", methods=["POST"])
 @login_required
 def start():
-    matkul = request.form.get("matkul", "").strip()
+    matkul = selected_course(request.form)
     kategori = request.form.get("kategori", "").strip()
     tahun = request.form.get("tahun", "").strip()
     semester = request.form.get("semester", "").strip()
@@ -166,10 +162,15 @@ def start():
             seconds = minutes * 60
 
         now = datetime.now(timezone.utc)
-        session["quiz_question_ids"] = [q["id"] for q in questions]
-        session["quiz_started_at"] = now.isoformat()
-        session["quiz_deadline"] = (now + timedelta(seconds=seconds)).isoformat() if seconds else None
-        session["quiz_matkul"] = matkul or "Semua Mata Kuliah"
+        if load_draft():
+            flash("Lanjutkan kuis aktif sebelum memulai kuis baru.", "info")
+        else:
+            draft_table().insert({
+                "user_id": session["user_id"], "attempt_id": str(uuid4()),
+                "question_ids": [q["id"] for q in questions],
+                "matkul": matkul or "Semua Mata Kuliah",
+                "deadline": (now + timedelta(seconds=seconds)).isoformat() if seconds else None,
+            }).execute()
         return redirect(url_for("quiz.play"))
     except ValueError:
         flash("Durasi harus berupa angka 1 sampai 180 menit.", "error")
@@ -183,10 +184,11 @@ def start():
 @quiz_bp.route("/play")
 @login_required
 def play():
-    ids = session.get("quiz_question_ids", [])
-    if not ids:
-        return redirect(url_for("quiz.setup"))
     try:
+        draft = load_draft()
+        if not draft:
+            return redirect(url_for("quiz.setup"))
+        ids = draft["question_ids"]
         questions = get_supabase_client().table("questions").select("*").in_("id", ids).execute().data or []
         order = {value: index for index, value in enumerate(ids)}
         questions.sort(key=lambda item: order.get(item["id"], 9999))
@@ -195,16 +197,15 @@ def play():
         flash("Soal tidak dapat dimuat.", "error")
         return redirect(url_for("quiz.setup"))
 
-    deadline = _parse_deadline()
+    deadline = datetime.fromisoformat(draft["deadline"]) if draft["deadline"] else None
     deadline_label = deadline.astimezone().strftime("%H:%M") if deadline else None
     duration_seconds = None
-    started = session.get("quiz_started_at")
-    if deadline and started:
-        duration_seconds = max(1, int((deadline - datetime.fromisoformat(started)).total_seconds()))
+    if deadline:
+        duration_seconds = max(1, int((deadline - datetime.now(timezone.utc)).total_seconds()))
     return render_template(
         "quiz_play.html",
         questions=questions,
-        matkul=session.get("quiz_matkul", ""),
+        matkul=draft["matkul"], draft=draft,
         deadline_label=deadline_label,
         duration_seconds=duration_seconds,
     )
@@ -213,11 +214,30 @@ def play():
 @quiz_bp.route("/submit", methods=["POST"])
 @login_required
 def submit():
-    ids = session.get("quiz_question_ids", [])
-    if not ids:
-        flash("Sesi kuis tidak ditemukan. Silakan mulai lagi.", "error")
-        return redirect(url_for("quiz.setup"))
     try:
+        draft = load_draft()
+        if not draft or str(draft["attempt_id"]) != request.form.get("attempt_id"):
+            flash("Kuis ini sudah ditutup.", "info")
+            return redirect(url_for("home.index"))
+        ids = draft["question_ids"]
+        revision = request.form.get("revision", type=int)
+        def current_revision(query):
+            return (query.eq("user_id", session["user_id"])
+                    .eq("attempt_id", draft["attempt_id"]).eq("revision", revision))
+
+        if revision != draft["revision"]:
+            flash("Draf berubah di perangkat lain. Buka versi terbaru.", "error")
+            return redirect(url_for("quiz.play"))
+        if request.form.get("action") == "save":
+            answers = {str(i): request.form.get(f"jawaban_{i}", "") for i in ids}
+            result = current_revision(draft_table().update({
+                "answers": answers, "revision": revision + 1,
+            })).execute()
+            if not result.data:
+                flash("Draf sudah berubah. Buka versi terbaru.", "error")
+                return redirect(url_for("quiz.play"))
+            flash("Draf kuis tersimpan.", "success")
+            return redirect(url_for("home.index"))
         questions = get_supabase_client().table("questions").select("*").in_("id", ids).execute().data or []
     except Exception:
         current_app.logger.exception("Unable to retrieve answers")
@@ -238,13 +258,17 @@ def submit():
                 correct += 1
         answers.append({"question": question, "user_answer": user_answer, "is_correct": is_correct})
 
-    deadline = _parse_deadline()
+    deadline = datetime.fromisoformat(draft["deadline"]) if draft["deadline"] else None
     is_late = bool(deadline and datetime.now(timezone.utc) > deadline)
     score = round(correct / graded * 100) if graded else None
-    session.pop("quiz_question_ids", None)
-    session.pop("quiz_started_at", None)
-    session.pop("quiz_deadline", None)
-    session.pop("quiz_matkul", None)
+    try:
+        if not current_revision(draft_table().delete()).execute().data:
+            flash("Kuis sudah berubah. Periksa versi terbaru.", "error")
+            return redirect(url_for("home.index"))
+    except Exception:
+        current_app.logger.exception("Unable to close quiz draft")
+        flash("Pengumpulan gagal. Periksa draf lalu coba kembali.", "error")
+        return redirect(url_for("quiz.play"))
     return render_template(
         "quiz_result.html",
         results=answers,
