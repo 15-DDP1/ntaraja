@@ -1,94 +1,86 @@
-# Daftar mata kuliah Fasilkom UI (Ilmu Komputer, Sistem Informasi, Kecerdasan Artifisial)
-# Sesuaikan lagi dengan Buku Pedoman Akademik / SIAK-NG kurikulum terbaru tim.
+"""Katalog S1 Fasilkom UI, berdasarkan halaman kurikulum masing-masing prodi.
+
+https://cs.ui.ac.id/sarjana-ilmu-komputer/
+https://cs.ui.ac.id/sarjana-sistem-informasi/
+https://cs.ui.ac.id/sarjana-kecerdasan-artifisial/
+"""
+
+# Pertahankan nilai yang sudah dipakai arsip jika mata kuliahnya identik.
+# KOMAS ditempatkan di semester 6 sesuai kebijakan katalog Ntaraja.
 COURSES_BY_SEMESTER = {
     1: [
-        # Umum / Ilkom
-        "DDP 1",
-        "Matematika Diskret 1",
-        "Kalkulus 1",
-        "PSD",
-        # Sistem Informasi
-        "Manajemen Bisnis",
-        "Pengantar Sistem Informasi",
-        "Matematika Dasar 1",
-        # Kecerdasan Artifisial
-        "Pengantar Kecerdasan Artifisial",
+        "MPK Agama", "MPK Bahasa Inggris", "DDP 1", "Matematika Diskret 1",
+        "Kalkulus 1", "PSD",  # Ilkom
+        "Kalkulus", "Manajemen Bisnis", "Komunikasi Bisnis dan Teknis",  # SI
     ],
     2: [
-        # Umum / Ilkom
-        "DDP 2",
-        "Matematika Diskret 2",
-        "Kalkulus 2",
-        "POK",
-        # Sistem Informasi
-        "Dasar-Dasar Akuntansi",
-        "Manajemen Proses Bisnis",
-        # Kecerdasan Artifisial
-        "Pengantar Sains Data",
-        "Logika Komputasional",
+        "MPK Terintegrasi", "DDP 2", "Matematika Diskret 2", "POK", "Kalkulus 2",
+        "Dasar-Dasar Arsitektur Komputer", "Prinsip-Prinsip Sistem Informasi",
     ],
     3: [
-        # Umum / Ilkom
-        "SDA",
-        "Aljabar Linear",
-        "PBP",
-        "Sistem Operasi",
-        "Statistika dan Probabilitas",
-        # Sistem Informasi
-        "Sistem Interaksi",
-        "Jaringan Komunikasi Data",
-        # Kecerdasan Artifisial
-        "Metode Numerik dan Optimasi",
-        "Representasi Pengetahuan dan Penalaran",
+        "PBP", "SDA", "Aljabar Linear", "Sistem Operasi", "Statistika dan Probabilitas",
+        "Pengantar Sistem Operasi", "Pengantar Statistika",
     ],
     4: [
-        # Umum / Ilkom
-        "Basis Data",
-        "TBA",
-        "DAA",
-        "RPL",
-        "Pemrograman Lanjut",
-        # Sistem Informasi
-        "APSI",
-        "Sistem Informasi Akuntansi",
+        "Basis Data", "Sistem Interaksi", "Pengantar Keamanan Perangkat Lunak",
+        "TBA", "Pemrograman Lanjut", "Sistem Informasi Perusahaan dan Akuntansi",
         "Manajemen Proyek TI",
-        # Kecerdasan Artifisial
-        "Pembelajaran Mesin",
-        "Sistem Cerdas",
-        "Etika Kecerdasan Artifisial",
     ],
     5: [
-        # Umum / Ilkom
-        "Jaringan Komputer",
-        "Kecerdasan Artifisial",
-        "PPL",
-        "Keamanan Informasi",
-        # Sistem Informasi
-        "APAP",
-        "Sistem Enterprise",
-        "Tata Kelola dan Audit TI",
-        "Manajemen Layanan TI",
-        # Kecerdasan Artifisial
-        "Pembelajaran Mendalam",
-        "Pemrosesan Bahasa Alami",
-        "Visi Komputer",
-        "Pembelajaran Penguatan",
+        "Kecerdasan Artifisial dan Sains Data Dasar (Ilkom)", "Jaringan Komputer",
+        "Analisis Numerik", "DAA", "RPL", "APAP",
+        "Analisis dan Perancangan Sistem Informasi", "Manajemen Sistem Informasi",
+        "Jaringan Komunikasi dan Data",
     ],
     6: [
-        # Umum / Wajib Fakultas
+        "MPPI", "PPL", "Propensi", "Kecerdasan Artifisial dan Sains Data Dasar (SI)",
         "Komputer dan Masyarakat",
-        "MPPI",
-        # Sistem Informasi
-        "Propensi",
-        # Kecerdasan Artifisial
-        "Rekayasa Sistem KA",
-        "Proyek Kecerdasan Artifisial",
     ],
 }
 
+# Padanan katalog lintas prodi. Nilai lama disertakan saat membaca arsip.
+AI_ALIASES = {
+    "Religion": "MPK Agama",
+    "English": "MPK Bahasa Inggris",
+    "Programming Foundations 1": "DDP 1",
+    "Logic and Discrete Structures": "Matematika Diskret 1",
+    "Univariate Calculus": "Kalkulus 1",
+    "Integrated Character Development": "MPK Terintegrasi",
+    "Programming Foundations 2": "DDP 2",
+    "Multivariate Calculus": "Kalkulus 2",
+    "Data Structures and Algorithms": "SDA",
+    "Linear Structure": "Aljabar Linear",
+    "Statistics and Probability": "Statistika dan Probabilitas",
+    "Databases": "Basis Data",
+    "Computer System Networks": "Jaringan Komputer",
+    "Research Methodology and Scientific Writing": "MPPI",
+}
+
+# Yang tidak memiliki padanan langsung tampil sesudah semua mata kuliah umum.
+AI_SPECIFIC = (
+    "AI Ethics", "Data Science and Machine Learning",
+    "Knowledge Representation and Reasoning", "Search and Optimization", "Deep Learning",
+    "Computer Vision", "Natural Language Processing", "Generative AI",
+    "Data Engineering Foundations", "Introduction to Computer Architecture and Operating Systems",
+    "Architecture, Engineering, and Operations of AI Applications",
+    "AI Product Design", "AI Product Development Project",
+)
+
+
+def canonical_course(name):
+    return AI_ALIASES.get(name, name)
+
+
+def stored_names(name):
+    canonical = canonical_course(name)
+    return [canonical, *(alias for alias, target in AI_ALIASES.items() if target == canonical)]
+
 
 def get_semester_by_matkul(matkul):
-    for semester, courses in COURSES_BY_SEMESTER.items():
-        if matkul in courses:
-            return semester
-    return None
+    return next((sem for sem, names in COURSES_BY_SEMESTER.items() if canonical_course(matkul) in names), None)
+
+
+def course_allowed(semester, matkul):
+    return semester in COURSES_BY_SEMESTER and (
+        canonical_course(matkul) in COURSES_BY_SEMESTER[semester] or matkul in AI_SPECIFIC
+    )
