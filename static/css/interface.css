@@ -1151,3 +1151,32 @@ html body form select:not([multiple]) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Fix checkbox sejajar kiri, input file tanpa border dobel, & lebar timer custom */
+label.check-row,
+label.upload-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+label.check-row input[type="checkbox"],
+label.upload-check input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+
+html body input.file-input-clean[type="file"] {
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 !important;
+  box-shadow: none !important;
+}
+
+.quiz-filter-grid .timer-split {
+  grid-template-columns: 1fr 1fr;
+}
