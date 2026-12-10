@@ -5,11 +5,6 @@
 {% block page_title %}{{ 'Home' if is_en else 'Beranda' }}{% endblock %}
 
 {% block content %}
-  {% set s = stats if (stats is defined and stats is mapping) else {} %}
-  {% set m_count = s.get('total_materials') if s.get('total_materials') is not none else (s.get('materials_count') if s.get('materials_count') is not none else (s.get('materials') if s.get('materials') is not none else (total_materials|default(materials_count|default(0))))) %}
-  {% set q_count = s.get('total_questions') if s.get('total_questions') is not none else (s.get('questions_count') if s.get('questions_count') is not none else (s.get('questions') if s.get('questions') is not none else (total_questions|default(questions_count|default(0))))) %}
-  {% set quiz_count = s.get('quizzes_completed') if s.get('quizzes_completed') is not none else (s.get('completed_quizzes') if s.get('completed_quizzes') is not none else (s.get('quizzes') if s.get('quizzes') is not none else (quizzes_completed|default(completed_quizzes|default(0))))) %}
-  {% set up_count = s.get('your_uploads') if s.get('your_uploads') is not none else (s.get('user_uploads') if s.get('user_uploads') is not none else (s.get('uploads') if s.get('uploads') is not none else (your_uploads|default(user_uploads|default(0))))) %}
   {% set greeting_name = session.get('display_name') or session.get('username') or ('Student' if is_en else 'Mahasiswa') %}
 
   <section class="card">
@@ -20,19 +15,19 @@
   <section class="card stats-strip">
     <div class="stat-item">
       <span class="stat-label">{{ 'Total Materials' if is_en else 'Total Materi' }}</span>
-      <strong class="stat-num">{{ m_count }}</strong>
+      <strong class="stat-num">{{ stats.total_materi if stats.total_materi is not none else '—' }}</strong>
     </div>
     <div class="stat-item">
       <span class="stat-label">{{ 'Question Bank' if is_en else 'Total Bank Soal' }}</span>
-      <strong class="stat-num">{{ q_count }}</strong>
+      <strong class="stat-num">{{ stats.total_soal if stats.total_soal is not none else '—' }}</strong>
     </div>
     <div class="stat-item">
       <span class="stat-label">{{ 'Quizzes Completed' if is_en else 'Quiz Selesai' }}</span>
-      <strong class="stat-num">{{ quiz_count }}</strong>
+      <strong class="stat-num">{{ stats.quiz_selesai if stats.quiz_selesai is not none else '—' }}</strong>
     </div>
     <div class="stat-item">
       <span class="stat-label">{{ 'Your Uploads' if is_en else 'Upload Anda' }}</span>
-      <strong class="stat-num">{{ up_count }}</strong>
+      <strong class="stat-num">{{ stats.upload_anda if stats.upload_anda is not none else '—' }}</strong>
     </div>
   </section>
 

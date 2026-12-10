@@ -32,27 +32,30 @@ def index():
     courses = COURSES_BY_SEMESTER.get(semester, [])
 
     stats = {
-        "total_materi": 0,
-        "total_soal": 0,
-        "quiz_selesai": 0,
-        "upload_anda": 0,
+        "total_materi": None,
+        "total_soal": None,
+        "quiz_selesai": None,
+        "upload_anda": None,
     }
     recent_activities = []
     user_id = session.get("user_id")
 
     try:
+        stats["upload_anda"] = (get_profile_client().table("materials").select("id", count="exact")
+                                .eq("uploaded_by", user_id).limit(1).execute().count)
+    except Exception:
+        flash("Could not load your upload count." if request.cookies.get("ui_lang") == "en" else "Jumlah unggahan belum dapat dimuat.", "error")
+
+    try:
         client = get_supabase_client()
 
         # Ambil data materi untuk statistik & aktivitas terbaru
-        materials_res = client.table("materials").select("*").order("created_at", desc=True).execute()
+        materials_res = client.table("materials").select("*", count="exact").order("created_at", desc=True).limit(3).execute()
         all_materials = materials_res.data or []
-        stats["total_materi"] = len(all_materials)
-        if user_id:
-            stats["upload_anda"] = sum(1 for m in all_materials if m.get("uploaded_by") == user_id)
-
+        stats["total_materi"] = materials_res.count
         # Ambil jumlah total bank soal
-        questions_res = client.table("questions").select("id").execute()
-        stats["total_soal"] = len(questions_res.data or [])
+        questions_res = client.table("questions").select("id", count="exact").limit(1).execute()
+        stats["total_soal"] = questions_res.count
 
         # Ambil riwayat quiz pengguna (jika tabel tersedia)
         user_quizzes = []

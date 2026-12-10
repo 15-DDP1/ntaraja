@@ -5,13 +5,11 @@
 {% block page_title %}{{ 'Profile' if is_en else 'Profil' }}{% endblock %}
 
 {% block content %}
-  {% set p = profile or {} %}
-  {% set full_name = p.get('full_name') or p.get('display_name') or session.get('display_name') or session.get('username') or 'User' %}
-  {% set uname = p.get('username') or session.get('username') or session.get('user_id') or 'student' %}
-  {% set program = p.get('program') or ('Regular' if is_en else 'Reguler') %}
-  {% set major = p.get('major') or p.get('jurusan') or ('Computer Science' if is_en else 'Ilmu Komputer') %}
-  {% set cohort = p.get('cohort') or p.get('angkatan') or '2026' %}
-
+  {% set full_name = profile_data.nama %}
+  {% set uname = profile_data.username %}
+  {% set program = profile_data.program %}
+  {% set major = profile_data.jurusan %}
+  {% set cohort = profile_data.angkatan %}
   <div class="profile-grid">
     <aside class="card profile-summary-card">
       <div class="profile-avatar-lg">{{ full_name[0]|upper }}</div>
@@ -21,15 +19,15 @@
 
       <div class="profile-mini-stats">
         <div class="profile-mini-box">
-          <strong>{{ p.get('uploads_count', 0) }}</strong>
+          <strong>{{ uploads_count if uploads_count is not none else '—' }}</strong>
           <span>{{ 'Uploads' if is_en else 'Uploads' }}</span>
         </div>
         <div class="profile-mini-box">
-          <strong>{{ p.get('quizzes_count', 0) }}</strong>
+          <strong>{{ quizzes_count if quizzes_count is not none else '—' }}</strong>
           <span>{{ 'Quizzes' if is_en else 'Quizzes' }}</span>
         </div>
         <div class="profile-mini-box">
-          <strong>{{ p.get('avg_score', '—') }}</strong>
+          <strong>{{ (avg_score|string ~ '%') if avg_score is not none else '—' }}</strong>
           <span>{{ 'Avg Score' if is_en else 'Avg Score' }}</span>
         </div>
       </div>
@@ -44,6 +42,15 @@
           <div class="readonly-field">{{ full_name }}</div>
         </div>
 
+        {% if user_profile %}
+        <form method="post" class="form-stack">
+          <input type="hidden" name="token" value="{{ session.logout_token }}">
+          <label>{{ 'Nickname' if is_en else 'Nama panggilan' }}
+            <input type="text" name="nickname" maxlength="40" autocomplete="nickname" value="{{ user_profile.nickname or '' }}">
+          </label>
+          <button class="btn btn-primary" type="submit">{{ 'Save nickname' if is_en else 'Simpan nama panggilan' }}</button>
+        </form>
+        {% endif %}
         <div class="profile-meta-row">
           <div class="form-group">
             <span class="muted" style="font-weight: 600; color: var(--text);">{{ 'Program' if is_en else 'Program' }}</span>
