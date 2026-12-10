@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from blueprints.auth import login_required
-from courses import COURSES_BY_SEMESTER, get_semester_by_matkul
+from courses import COURSES_BY_SEMESTER, stored_names, get_semester_by_matkul
 from supabase_client import get_supabase_client, get_profile_client
 
 quiz_bp = Blueprint("quiz", __name__, url_prefix="/quiz")
@@ -37,7 +37,7 @@ def _filter_questions(matkul="", kategori="", tahun="", semester="", status="all
     client = get_supabase_client()
     query = client.table("questions").select("*")
     if matkul:
-        query = query.eq("matkul", matkul)
+        query = query.in_("matkul", stored_names(matkul))
     if status == "ada":
         query = query.not_.is_("kunci_jawaban", "null")
     elif status == "belum":

@@ -5,7 +5,7 @@ import uuid
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 from blueprints.auth import login_required
-from courses import COURSES_BY_SEMESTER, get_semester_by_matkul
+from courses import AI_SPECIFIC, canonical_course, stored_names, COURSES_BY_SEMESTER, course_allowed, get_semester_by_matkul
 from supabase_client import get_bucket_name, get_supabase_client, get_profile_client
 from datetime import datetime, timedelta, timezone
 
@@ -13,6 +13,13 @@ materials_bp = Blueprint("materials", __name__)
 ALLOWED_EXTENSIONS = {"pdf", "ppt", "pptx", "doc", "docx", "png", "jpg", "jpeg"}
 CATEGORIES = ["Materi", "Quiz", "UTS", "UAS"]
 QUESTION_TYPES = ["PG", "Essay"]
+
+
+@materials_bp.app_template_global()
+def ai_course_groups():
+    english = request.cookies.get("ui_lang") == "en"
+    label = "AI · Other required courses" if english else "KA · Mata kuliah wajib lainnya"
+    return [(label, AI_SPECIFIC)]
 
 
 def _allowed(filename):
@@ -118,7 +125,7 @@ def _extract_year(item):
 @login_required
 def upload():
     if request.method == "GET":
-        selected_matkul = request.args.get("matkul", "")
+        selected_matkul = canonical_course(request.args.get("matkul", ""))
         selected_jenis = request.args.get("jenis", "Materi")
         selected_semester = get_semester_by_matkul(selected_matkul) if selected_matkul else ""
         mode = request.args.get("mode", "arsip")
@@ -172,7 +179,7 @@ def upload():
     else:
         semester = int(semester_raw)
 
-    if semester not in COURSES_BY_SEMESTER or matkul not in COURSES_BY_SEMESTER.get(semester, []):
+    if not course_allowed(semester, matkul):
         flash("Mata kuliah tidak sesuai dengan semester yang dipilih.", "error")
         return _render_upload(mode, matkul, jenis, semester_raw, form_data, questions_draft)
 
@@ -299,7 +306,7 @@ def list_materials():
         query = client.table("materials").select("*").order("created_at", desc=not is_oldest)
 
         if filters["matkul"]:
-            query = query.eq("matkul", filters["matkul"])
+            query = query.in_("matkul", stored_names(filters["matkul"]))
         if filters["kategori"] in CATEGORIES:
             query = query.eq("kategori", filters["kategori"])
         if filters["semester"].isdigit():

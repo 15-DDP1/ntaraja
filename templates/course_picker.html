@@ -1,3 +1,10 @@
+{% macro ai_options(selected) %}
+  {% for group, names in ai_course_groups() %}
+    <optgroup label="{{ group }}">
+      {% for name in names %}<option {% if selected == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </optgroup>
+  {% endfor %}
+{% endmacro %}
 {% macro courses(groups, selected, placeholder, label) %}
 <select name="matkul" class="course-all" aria-label="{{ label }}">
   <option value="">{{ placeholder }}</option>
@@ -6,11 +13,13 @@
     {% for name in names %}<option {% if name == selected %}selected{% endif %}>{{ name }}</option>{% endfor %}
     </optgroup>
   {% endfor %}
+  {{ ai_options(selected) }}
 </select>
 {% for sem, names in groups.items() %}
 <select name="matkul_{{ sem }}" class="course-sem course-sem-{{ sem }}" aria-label="{{ label }}">
   <option value="">{{ placeholder }}</option>
   {% for name in names %}<option {% if name == selected %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  {{ ai_options(selected) }}
 </select>
 {% endfor %}
 {% endmacro %}
